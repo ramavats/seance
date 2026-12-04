@@ -1,0 +1,65 @@
+# Build the playground and publish it to GitHub Pages.
+#
+# This file is preparation only: it does nothing until the repository is pushed
+# to GitHub and Pages is switched on with "GitHub Actions" as its source.
+# See docs/DEPLOY.md for the steps.
+name: Deploy playground
+
+on:
+  push:
+    # This repository is on `master` locally; `main` is listed too so the
+    # workflow fires whichever name the GitHub default branch ends up with.
+    branches: [main, master]
+  workflow_dispatch:
+
+# Least privilege: read the code, and mint the token Pages needs to accept an upload.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let a run in progress finish rather than cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      # The core path must stay deterministic, so it is checked before publishing.
+      - run: npm run typecheck
+      - run: npm test
+
+      # `prebuild` copies capsules/ into playground/public/, so the dead system
+      # ships with the static site.
+      - run: npm run build
+
+      # Fail loudly here rather than publishing a page that cannot load the capsule.
+      - name: Check the capsule shipped
+        run: test -f playground/dist/capsules/pumpkin-pricing/workbook.xlsx
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: playground/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
