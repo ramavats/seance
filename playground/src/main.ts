@@ -8,10 +8,12 @@
  * frame as the keystroke rather than after a round trip (Requirement 1.2); the
  * measured time is shown so that claim can be checked rather than believed.
  *
- * Beside it stands the rewrite, answering the same questions with its own code
- * and passing its own unit tests (Requirement 2.1), and below them the séance:
- * a differential run in a Web Worker that finds the input where the two part
- * company (Requirement 2.2). What that run finds is not a bug yet, so it ends
+ * The page leads with the result, not the controls. The hero's one button holds
+ * the séance — a differential run in a Web Worker that finds the input where
+ * the rewrite and the spreadsheet part company (Requirement 2.2) — and the form
+ * below it, beside the rewrite answering the same questions with its own code
+ * and passing its own unit tests (Requirement 2.1), is there for anyone who
+ * wants to ask something of their own. What the run finds is not a bug yet, so it ends
  * up on a ruling card: the order in plain words, both answers, and the question
  * left open until a person answers it (Requirement 3.1). Their answer is
  * written out as a spec requirement in EARS form (Requirement 3.2).
@@ -40,6 +42,7 @@ const statusLine = must<HTMLElement>("#dead-status");
 const rewritePanel = must<HTMLElement>("#rewrite");
 const seancePanel = must<HTMLElement>("#seance");
 const rulingsPanel = must<HTMLElement>("#rulings");
+const heroButton = must<HTMLButtonElement>("#hold-seance");
 
 void boot();
 
@@ -51,12 +54,25 @@ async function boot(): Promise<void> {
     const rewrite = mountRewrite(rewritePanel, oracle);
     const rulings = mountRulings(rulingsPanel, oracle.manifest);
     // The séance says the two disagree; the cards ask a person who is right.
-    mountSeance(seancePanel, oracle, (verdict) => rulings.show(verdict));
+    const seance = mountSeance(seancePanel, oracle, (verdict) => rulings.show(verdict));
+    // The hero's button is the same séance, not a second one: it holds the run
+    // and takes the reader (and the keyboard) to where the answer will appear.
+    heroButton.addEventListener("click", () => {
+      seance.hold();
+      seancePanel.scrollIntoView({ block: "start" });
+      // Focus follows the scroll, so Tab continues from the result rather than
+      // from the hero. preventScroll, because scrollIntoView already did it —
+      // and it is the one that honours scroll-behavior.
+      seancePanel.focus({ preventScroll: true });
+    });
     render(oracle, rewrite);
   } catch (err) {
     panel.removeAttribute("aria-busy");
     statusLine.textContent = `The capsule would not open: ${err instanceof Error ? err.message : String(err)}`;
     statusLine.classList.add("error");
+    // Nothing to summon, so the hero's button says so rather than doing nothing.
+    heroButton.setAttribute("aria-disabled", "true");
+    heroButton.textContent = "The capsule would not open";
   }
 }
 

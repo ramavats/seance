@@ -16,7 +16,7 @@ import fc from "fast-check";
 import type { CapsuleInput } from "../src/core/capsule.js";
 import { isoToSerial, serialToIso } from "../src/core/oracle.js";
 import { openCapsule } from "../src/core/load.js";
-import { coerceFieldValue, humanLabel, toFieldValue, toFormField } from "../playground/src/fields.js";
+import { coerceFieldValue, humanLabel, inputLabel, toFieldValue, toFormField } from "../playground/src/fields.js";
 
 const manifest = openCapsule("capsules/pumpkin-pricing").manifest;
 const byName = (name: string): CapsuleInput => manifest.inputs.find((i) => i.name === name)!;
@@ -83,6 +83,21 @@ test("humanLabel turns a cell's code name into a person's label", () => {
   assert.equal(humanLabel("returnedUnits"), "Returned units");
   assert.equal(humanLabel("tier"), "Tier");
   assert.equal(humanLabel("order_date"), "Order date");
+});
+
+test("inputLabel prefers the capsule's own words, and never shows a code name raw", () => {
+  // The description is the best words anyone wrote for the field.
+  assert.equal(inputLabel(byName("orderDate")), "Date the order was placed");
+  // Cut at the first semicolon: what follows it is a note, not a label.
+  assert.equal(inputLabel(byName("tier")), "Customer tier");
+  // No description: spaced words, neither camelCase nor upper case.
+  assert.equal(inputLabel({ name: "returnedUnits" }), "Returned units");
+  assert.equal(inputLabel({ name: "orderDate" }), "Order date");
+  for (const input of manifest.inputs) {
+    const label = inputLabel(input);
+    assert.doesNotMatch(label, /[a-z][A-Z]/, `${input.name} reads as camelCase`);
+    assert.notEqual(label, label.toUpperCase(), `${input.name} reads as upper case`);
+  }
 });
 
 test("every input the capsule declares produces a usable control", () => {

@@ -31,7 +31,7 @@ import type { CapsuleInput, CapsuleManifest, CellInput, Quirk, QuirkRuling } fro
 import { serialToIso } from "../../src/core/oracle.js";
 import type { CompareResult, OutputDiff } from "../../src/diff/compare.js";
 import { offerQuirk, undecidedQuirks } from "../../src/diff/ledger.js";
-import { humanLabel } from "./fields.js";
+import { humanLabel, inputLabel } from "./fields.js";
 import { formatNumber, formatOutput } from "./format.js";
 import type { SeanceVerdict } from "./seance-protocol.js";
 
@@ -71,6 +71,8 @@ export interface Disagreement {
   dead: string;
   /** What the rewrite answered. */
   rewrite: string;
+  /** Both answers as numbers, when both are numbers: what the card's bars measure. */
+  magnitudes?: { dead: number; rewrite: number };
 }
 
 /** A divergence, ready to be read out and ruled on. */
@@ -249,8 +251,7 @@ function conditionsOf(manifest: CapsuleManifest, example: Record<string, CellInp
  * middle of a sentence.
  */
 function phraseFor(name: string, input: CapsuleInput | undefined): string {
-  const described = input?.description?.split(/[;.]/)[0]?.trim();
-  return (described && described.length > 0 ? described : humanLabel(name)).toLowerCase();
+  return (input ? inputLabel(input) : humanLabel(name)).toLowerCase();
 }
 
 /** One input value, as a person reads it rather than as the cell holds it. */
@@ -268,11 +269,13 @@ export function describeInputValue(value: CellInput | undefined, input?: Capsule
 /** Both answers to one output, formatted the way the rest of the page formats answers. */
 function toDisagreement(manifest: CapsuleManifest, diff: OutputDiff): Disagreement {
   const spec = manifest.outputs.find((o) => o.name === diff.output) ?? { name: diff.output, cell: diff.cell };
+  const numeric = typeof diff.dead === "number" && typeof diff.replacement === "number";
   return {
     output: diff.output,
     cell: diff.cell,
     dead: formatOutput(spec, diff.dead),
     rewrite: formatOutput(spec, diff.replacement),
+    ...(numeric ? { magnitudes: { dead: diff.dead as number, rewrite: diff.replacement as number } } : {}),
   };
 }
 

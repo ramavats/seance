@@ -54,6 +54,21 @@ export function humanLabel(name: string): string {
     .join(" ");
 }
 
+/**
+ * What to call an input where there is no room for a hint beside it.
+ *
+ * The capsule's own description is the best words anyone wrote for the field,
+ * so it is preferred, cut at the first semicolon or full stop: "Customer tier;
+ * blank for walk-in customers" is a label plus a note, and only the label is a
+ * label. With no description, the code name is spaced out instead — never shown
+ * as `orderDate`, and never upper-cased into `ORDERDATE`.
+ */
+export function inputLabel(input: Pick<CapsuleInput, "name" | "description">): string {
+  const described = input.description?.split(/[;.]/)[0]?.trim();
+  if (!described) return humanLabel(input.name);
+  return described.charAt(0).toUpperCase() + described.slice(1);
+}
+
 /** Describe the control for one declared input. */
 export function toFormField(input: CapsuleInput): FormField {
   const base = {

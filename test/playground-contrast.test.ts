@@ -22,7 +22,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 
@@ -42,37 +42,54 @@ const palette = parsePalette(css);
  * each entry names where it appears.
  */
 const PAIRS: ReadonlyArray<[fg: string, bg: string, min: number, where: string]> = [
+  // The hero. The veil over the photograph is built from one colour at three
+  // opacities, and `--hero-floor` is that colour: it is what the gradient
+  // resolves to on the side the words sit on, so it is the background the
+  // headline, the sub-line and the button are measured against.
+  ["ink", "hero-floor", AA_TEXT, "the hero headline and its sub-line"],
+  ["ink-dim", "hero-floor", AA_TEXT, "anything secondary in the hero"],
+  ["ghost", "hero-floor", AA_NON_TEXT, "the hero button's edge and its halo"],
+  ["focus", "hero-floor", AA_NON_TEXT, "focus ring in the hero"],
+
   // Body text on each of the four grounds.
-  ["ink", "paper", AA_TEXT, "masthead heading, page text"],
+  ["ink", "paper", AA_TEXT, "section headings, page text"],
   ["ink", "paper-raised", AA_TEXT, "panel text, the rewrite's answers"],
   ["ink", "paper-card", AA_TEXT, "ruling card text, EARS text, skip link"],
   ["ink", "paper-sunken", AA_TEXT, "what you type into the form"],
 
   // Captions, labels, hints and cell addresses.
-  ["ink-dim", "paper", AA_TEXT, "the tagline"],
+  ["ink-dim", "paper", AA_TEXT, "the \"try it yourself\" standfirst"],
   ["ink-dim", "paper-raised", AA_TEXT, "section captions, hints, cell addresses"],
   ["ink-dim", "paper-card", AA_TEXT, "ruling card hints, a settled card's state"],
 
-  // The dead system's voice, and the counters.
-  ["candle", "paper-raised", AA_TEXT, "the dead system's answers, the run counters"],
+  // The dead system's voice. Candle amber is reserved for the spreadsheet's
+  // own values, in the reveal, the answers and the comparison table.
+  ["candle", "paper-raised", AA_TEXT, "the dead system's answers, the reveal's big figure"],
   ["candle", "paper-card", AA_TEXT, "the old system's answer on a ruling card"],
-  ["candle", "press", AA_TEXT, "the label of the ruling that was chosen"],
+
+  // The accent: the page's own chrome, status and counters.
+  ["ghost", "paper-raised", AA_TEXT, "the run counters, the undecided tally"],
+  ["ghost", "paper-card", AA_TEXT, "an undecided card's state"],
+  ["ghost", "ghost-press", AA_TEXT, "the label of the ruling that was chosen"],
 
   // Verdicts.
   ["alarm", "paper-raised", AA_TEXT, "a disagreeing answer, a failed run"],
   ["alarm", "paper-card", AA_TEXT, "a rewrite that threw, on a card"],
   ["agree", "paper-raised", AA_TEXT, "a passing unit test, an agreeing run"],
 
-  // The one call to action.
-  ["candle-ink", "candle", AA_TEXT, "\"Hold the séance\""],
-  ["candle-ink", "candle-bright", AA_TEXT, "\"Hold the séance\", hovered"],
+  // The one call to action, in the hero and again above the séance.
+  ["ghost-ink", "ghost", AA_TEXT, "\"Hold the séance\""],
+  ["ghost-ink", "ghost-bright", AA_TEXT, "\"Hold the séance\", hovered"],
 
   // Control edges and accents: UI components, so 3:1.
-  ["line-strong", "paper-sunken", AA_NON_TEXT, "the edge of an input"],
+  ["line-strong", "paper-sunken", AA_NON_TEXT, "the edge of an input, the rewrite's bar in its track"],
   ["line-strong", "paper-raised", AA_NON_TEXT, "the rewrite's top edge, a disabled button"],
   ["line-strong", "paper-card", AA_NON_TEXT, "the edge of a ruling button"],
   ["candle", "paper-raised", AA_NON_TEXT, "the dead system's lit top edge"],
-  ["candle", "paper-card", AA_NON_TEXT, "an undecided card's lit left edge, a chosen button"],
+  ["candle", "paper-sunken", AA_NON_TEXT, "the spreadsheet's bar in its track"],
+  ["candle", "paper-card", AA_NON_TEXT, "the dead side of a ruling card"],
+  ["ghost", "paper-raised", AA_NON_TEXT, "the séance's lit top edge"],
+  ["ghost", "paper-card", AA_NON_TEXT, "an undecided card's lit left edge, a chosen button"],
 
   // The focus ring, against everything it can land on.
   ["focus", "paper", AA_NON_TEXT, "focus ring on the page ground"],
@@ -128,7 +145,18 @@ test("reduced motion stops everything that moves", () => {
   assert.ok(block, "expected a prefers-reduced-motion: reduce block");
   const rules = block[1];
   assert.match(rules, /animation:\s*none\s*!important/, "the candle must be held still, not slowed");
+  // The hero's button scrolls to the result, so the smooth scroll is part of
+  // the page's motion and has to be switched off with the rest of it.
+  assert.match(body, /\bhtml\s*\{[^}]*scroll-behavior:\s*smooth/);
+  assert.match(rules, /scroll-behavior:\s*auto\s*!important/);
   assert.match(rules, /transition:\s*none\s*!important/);
+  // The fade-in that announces a result is an animation and nothing else: its
+  // resting state is never `opacity: 0`, so holding it still leaves the result
+  // on screen rather than hiding it from the reader who asked for less motion.
+  const appear = body.match(/\.appear\s*\{[^}]*\}/);
+  assert.ok(appear, "expected an .appear rule for results that arrive");
+  assert.match(appear[0], /animation:\s*appear\s+calc\(var\(--motion\)/);
+  assert.doesNotMatch(appear[0], /opacity:\s*0/);
   // Transitions are all timed by --motion, so zeroing it belongs here too.
   assert.match(rules, /--motion:\s*0m?s/);
   assert.match(body, /transition:[^;]*var\(--motion\)/, "transitions must be timed by --motion");
@@ -146,6 +174,63 @@ test("the page's own markup is reachable by keyboard", () => {
   // The candle means nothing, so it says nothing.
   assert.match(html, /<span class="candleflame" aria-hidden="true">/);
   assert.match(html, /<html lang="en">/);
+});
+
+test("the hero says what the page is for, in one headline and one button", () => {
+  // One h1, and it is the name.
+  const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].trim());
+  assert.deepEqual(h1s, ["Séance"]);
+  assert.match(html, /<p class="tagline">Your rewrite passes its unit tests\. The dead spreadsheet says it's wrong\.<\/p>/);
+  // The call to action is a real button, so Enter and Space both work on it and
+  // it is in the tab order without any help.
+  assert.match(html, /<button id="hold-seance" class="summon summon-hero" type="button">Hold the séance<\/button>/);
+  // The hero is the first thing after the skip link, and it is a banner.
+  const hero = html.indexOf('<header class="hero">');
+  assert.ok(hero > 0 && hero < html.indexOf('<main id="main">'), "the hero must come before the result");
+  // The scene is decoration: a div with no alternative text, hidden from screen
+  // readers, rather than an <img> announcing a graveyard to someone who came
+  // for a number.
+  assert.match(html, /<div class="hero-scene" aria-hidden="true"><\/div>/);
+  assert.doesNotMatch(html, /<img\b/, "the hero scene is a background, not content");
+});
+
+test("the hero's button hands the reader to the result it starts", () => {
+  const main = readFileSync(fileURLToPath(new URL("../playground/src/main.ts", import.meta.url)), "utf8");
+  // One séance, started from either button, rather than two runs that could
+  // show two different answers.
+  assert.match(main, /#hold-seance/);
+  assert.match(main, /seance\.hold\(\)/);
+  // Both the viewport and the keyboard are moved to the result.
+  assert.match(main, /seancePanel\.scrollIntoView\(/);
+  assert.match(main, /seancePanel\.focus\(/);
+  // Focus needs somewhere to land: the section is a scroll target, not a control.
+  assert.match(html, /<section id="seance"[^>]*tabindex="-1"/);
+});
+
+test("the hero is sized to be above the fold, over a veil built from the palette", () => {
+  const body = stripComments(css);
+  const hero = body.match(/\.hero\s*\{[^}]*\}/);
+  assert.ok(hero, "expected a .hero rule");
+  // Sized against the viewport, so the headline and the button are on screen
+  // without scrolling, and capped so a tall monitor is not left empty.
+  assert.match(hero[0], /min-height:\s*min\([^)]*vh/);
+  const scene = body.match(/\.hero-scene\s*\{[^}]*\}/);
+  assert.ok(scene, "expected a .hero-scene rule");
+  // The WebP is what ships: the photograph is 1600px wide and under 250 KB, so
+  // the hero is not a megabyte of graveyard.
+  assert.match(scene[0], /url\("\.\/assets\/graveyard\.webp"\)/);
+  const image = fileURLToPath(new URL("../playground/src/assets/graveyard.webp", import.meta.url));
+  const bytes = statSync(image).size;
+  assert.ok(bytes <= 256_000, `the hero image is ${Math.round(bytes / 1024)} KB, over the 250 KB budget`);
+  // The veil is tokens, so the contrast pairs above are the pairs that apply.
+  assert.match(scene[0], /linear-gradient\([^)]*var\(--veil-solid\)/);
+  assert.match(body, /--hero-floor:\s*#/, "the hero's floor must be a token this test can measure");
+});
+
+test("nothing on the site is italic", () => {
+  // A slant is the first thing to go soft on a dark screen, and the sub-line is
+  // the sentence the whole page rests on.
+  assert.doesNotMatch(stripComments(css), /font-style:\s*(italic|oblique)/);
 });
 
 test("the dead system keeps its own voice, and the data keeps tabular figures", () => {

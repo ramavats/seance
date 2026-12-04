@@ -9,46 +9,71 @@
       content="A deleted pricing spreadsheet, sealed into a capsule and still able to answer questions."
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#14111a" />
+    <meta name="theme-color" content="#0b0910" />
   </head>
   <body>
     <!--
-      Straight to the data for a keyboard user: the masthead is one line of
-      prose, but the form below it is the thing people came to use.
+      Straight to the evidence for a keyboard user: the hero is one headline and
+      one button, and the séance below it is the thing people came to see.
     -->
-    <a class="skip-link" href="#main">Skip to the capsule</a>
+    <a class="skip-link" href="#main">Skip to the séance</a>
 
-    <header class="masthead">
+    <header class="hero">
       <!--
-        The only ornament on the page, and the only moving thing: a candle,
-        drawn in CSS, decorative, hidden from screen readers and held still
-        when the reader asks for less motion (Requirement 4.2).
+        The scene, as a background: decorative, so it is a div with no
+        alternative text rather than an image element that a screen reader
+        would announce. The veil over it is a gradient of palette tokens, which is
+        what keeps the headline above AA no matter how the photograph is
+        cropped.
       -->
-      <span class="candleflame" aria-hidden="true"></span>
-      <h1>Séance</h1>
-      <p class="tagline">The spreadsheet is gone. It can still testify.</p>
+      <div class="hero-scene" aria-hidden="true"></div>
+
+      <div class="hero-words">
+        <h1>Séance</h1>
+        <p class="tagline">Your rewrite passes its unit tests. The dead spreadsheet says it's wrong.</p>
+        <button id="hold-seance" class="summon summon-hero" type="button">Hold the séance</button>
+      </div>
     </header>
 
     <main id="main">
-      <div class="stage">
-        <section id="dead" class="panel dead" aria-busy="true" aria-label="The dead system">
-          <p id="dead-status">Summoning the capsule…</p>
-        </section>
-
-        <aside id="rewrite" class="panel rewrite" aria-labelledby="rewrite-title">
-          <h2 id="rewrite-title">The rewrite</h2>
-          <p class="placeholder">Takes the stand once the capsule is open.</p>
-        </aside>
-      </div>
-
-      <section id="seance" class="panel seance below" aria-labelledby="seance-title">
+      <!--
+        The result first: the séance, then the rulings it opens, then the live
+        form. tabindex="-1" so the hero's button can move focus here as well as
+        scroll, rather than leaving a keyboard user at the top of the page.
+      -->
+      <section id="seance" class="panel seance" tabindex="-1" aria-labelledby="seance-title">
         <h2 id="seance-title">The séance</h2>
         <p class="placeholder">Waiting for the capsule.</p>
       </section>
 
-      <section id="rulings" class="panel rulings below" aria-labelledby="rulings-title">
+      <section id="rulings" class="panel rulings" aria-labelledby="rulings-title">
         <h2 id="rulings-title">The rulings</h2>
         <p class="placeholder">Waiting for the capsule.</p>
+      </section>
+
+      <section id="try" class="try" aria-labelledby="try-title">
+        <!--
+          The page's only ornament, and the only moving thing: a candle, drawn
+          in CSS, lighting the section where the dead system answers. It is
+          decorative, so it is hidden from screen readers, and it is held still
+          when the reader asks for less motion (Requirement 4.2).
+        -->
+        <h2 id="try-title"><span class="candleflame" aria-hidden="true"></span>Try it yourself</h2>
+        <p class="provenance">
+          Ask the dead system anything it ever accepted. Every keystroke is answered by the spreadsheet's own formulas on
+          the left, and by the rewrite's code on the right.
+        </p>
+
+        <div class="stage">
+          <section id="dead" class="panel dead" aria-busy="true" aria-label="The dead system">
+            <p id="dead-status">Summoning the capsule…</p>
+          </section>
+
+          <aside id="rewrite" class="panel rewrite" aria-labelledby="rewrite-title">
+            <h2 id="rewrite-title">The rewrite</h2>
+            <p class="placeholder">Takes the stand once the capsule is open.</p>
+          </aside>
+        </div>
       </section>
     </main>
 

@@ -4,10 +4,15 @@
  * Restraint is the brief. A business owner has to sign off that the new system
  * agrees with the old one, and a judge has to read this in January: the numbers
  * are the content, and the Halloween dressing is only allowed to point at them.
- * So the theme is one idea — dark paper, a single candlelight accent, and a
- * serif reserved for the dead system's voice — and it stays out of the data.
- * Ornament is one CSS-drawn candle in the masthead and nothing else; every
- * figure on the page is set at full contrast in tabular figures.
+ * So the theme is one idea — dark paper, a ghostly purple accent, candle amber
+ * reserved for the dead system's own values, and a serif reserved for the dead
+ * system's voice. Ornament is the hero photograph, one CSS-drawn candle, and
+ * nothing else; every figure on the page is set at full contrast in tabular
+ * figures.
+ *
+ * Nothing on this site is italic. The sub-line, the placeholders and the
+ * tagline are all upright, because a slant is the first thing to go soft on a
+ * dark screen.
  *
  * Two rules hold this file together:
  *
@@ -15,7 +20,10 @@
  *    else as a literal. `test/playground-contrast.test.ts` parses this block,
  *    computes the WCAG contrast ratio of each pair the page actually puts
  *    together, and fails the build if one drops below AA. The palette cannot
- *    drift dark without the test noticing.
+ *    drift dark without the test noticing. The hero is covered the same way:
+ *    the veil over the photograph is built from these tokens and resolves to
+ *    `--hero-floor` behind the headline, so the pair that is checked is the
+ *    pair that applies.
  * 2. Everything that moves does so through `--motion`, which
  *    `prefers-reduced-motion: reduce` sets to zero in one place at the bottom.
  */
@@ -31,11 +39,15 @@
   --ink: #f2ede5;
   --ink-dim: #b9b0a6;
 
-  /* Candlelight: the dead system's answers, and the one call to action. */
+  /* Ghostlight: the accent. Page chrome, status, and the one call to action. */
+  --ghost: #a78bfa;
+  --ghost-bright: #c4b5fd;
+  --ghost-ink: #140f22;
+  --ghost-press: #241a3d;
+
+  /* Candlelight: kept for the dead system's own values and nothing else. */
   --candle: #f4b264;
   --candle-bright: #ffc781;
-  --candle-ink: #1a1208;
-  --press: #30220f;
 
   /* Verdicts. Never the only carrier of meaning: the words say it too. */
   --alarm: #ff9a86;
@@ -46,9 +58,22 @@
   --line-strong: #7b7186;
   --focus: #ffd79a;
 
-  /* Candlelight spill. Translucent, decorative, never behind a figure. */
-  --candle-glow: rgb(244 178 100 / 9%);
+  /* Spill. Translucent, decorative, never behind a figure. */
   --candle-halo: rgb(244 178 100 / 25%);
+  --ghost-glow: rgb(167 139 250 / 9%);
+  --ghost-halo: rgb(167 139 250 / 28%);
+  --ghost-edge: rgb(167 139 250 / 20%);
+
+  /*
+   * The hero. `--hero-floor` is what the veil resolves to where the headline
+   * sits, so it is the background the contrast test measures the hero against;
+   * the three veils are that same colour at the three opacities the gradient
+   * passes through.
+   */
+  --hero-floor: #0b0910;
+  --veil-solid: rgb(11 9 16 / 94%);
+  --veil-mid: rgb(11 9 16 / 74%);
+  --veil-soft: rgb(11 9 16 / 30%);
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -65,18 +90,23 @@
   box-sizing: border-box;
 }
 
+html {
+  /* The hero's button scrolls to the result; reduced motion turns this off. */
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  padding: 2.5rem 1.5rem 4rem;
+  padding: 0;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.55;
-  /* A single pool of candlelight at the top, far too faint to sit behind a
-     number. It is a background-image on a solid background-color, so the
-     contrast pairs the test checks are the ones that actually apply. */
-  background-image: radial-gradient(60rem 22rem at 50% -8rem, var(--candle-glow), transparent 70%);
+  /* A pool of ghostlight under the hero, far too faint to sit behind a number.
+     It is a background-image on a solid background-color, so the contrast pairs
+     the test checks are the ones that actually apply. */
+  background-image: radial-gradient(70rem 26rem at 50% 0, var(--ghost-glow), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -112,9 +142,9 @@ h4 {
 
 /*
  * One focus ring for the whole page, declared once so no control can be added
- * without it. Two tones, so the ring reads against candlelight and paper
- * alike, and `:focus-visible` rather than `:focus` so a mouse press does not
- * leave a ring behind.
+ * without it. Two tones, so the ring reads against ghostlight and paper alike,
+ * and `:focus-visible` rather than `:focus` so a mouse press does not leave a
+ * ring behind.
  */
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -127,33 +157,77 @@ h4 {
   outline-color: var(--ink);
 }
 
-/* --- masthead -------------------------------------------------------------- */
+/* --- the hero -------------------------------------------------------------- */
 
-.masthead {
-  max-width: var(--measure);
-  margin: 0 auto 2.25rem;
+/*
+ * Above the fold: the scene, the name, the sentence that states the problem,
+ * and one button. `min(92vh, 48rem)` keeps the button on screen on a laptop
+ * without turning a tall desktop monitor into empty ground.
+ */
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(92vh, 48rem);
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  gap: 0 1rem;
   align-items: center;
+  padding: 5rem 1.5rem 6rem;
+  overflow: hidden;
+  background-color: var(--hero-floor);
 }
 
-.masthead h1 {
+/*
+ * The photograph and its veil, in one layer behind the words. Three
+ * backgrounds, topmost first: the horizontal veil that darkens the half the
+ * text sits on, the vertical fade that hands the page over to `--paper`, then
+ * the scene itself.
+ */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--veil-solid) 0%, var(--veil-solid) 32%, var(--veil-mid) 58%, var(--veil-soft) 100%),
+    linear-gradient(to top, var(--paper) 0%, var(--veil-mid) 10%, var(--veil-soft) 26%, transparent 55%),
+    url("./assets/graveyard.webp");
+  background-size: cover;
+  background-position:
+    center,
+    center,
+    62% 45%;
+  background-repeat: no-repeat;
+}
+
+.hero-words {
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.hero h1 {
   font-family: var(--serif);
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-size: clamp(3.5rem, 13vw, 8rem);
   font-weight: 600;
-  margin: 0;
-  letter-spacing: 0.01em;
-  align-self: end;
+  line-height: 0.95;
+  margin: 0.75rem 0 0.75rem;
+  letter-spacing: -0.01em;
+  /* Legibility insurance over a photograph, not a glow effect. */
+  text-shadow: 0 0 2.5rem var(--veil-solid);
 }
 
-.tagline {
-  grid-column: 2;
-  margin: 0.15rem 0 0;
-  color: var(--ink-dim);
-  font-family: var(--serif);
-  font-style: italic;
+.hero .tagline {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+  line-height: 1.4;
+  text-shadow: 0 0 1.5rem var(--veil-solid);
+}
+
+.summon-hero {
+  margin-top: 2.25rem;
+  font-size: 1.1rem;
+  padding: 0.85rem 1.7rem;
+  box-shadow: 0 0 2.5rem var(--ghost-halo);
 }
 
 /*
@@ -161,7 +235,7 @@ h4 {
  * screen reader or a greyscale print would lose.
  */
 .candleflame {
-  grid-row: 1 / span 2;
+  display: block;
   width: 0.75rem;
   height: 1.5rem;
   border-radius: 50% 50% 45% 45%;
@@ -190,22 +264,38 @@ h4 {
 /* --- layout ---------------------------------------------------------------- */
 
 /*
- * Left, the dead system; right, the rewrite; below, the séance and the rulings.
- * `auto-fit` with a 22rem floor means the two columns fall into one on a narrow
- * screen without a second breakpoint, and they stay readable across.
+ * Reading order: the séance's result, the rulings it opens, then the live form.
+ * The form is the last thing because it is the thing that needs explaining;
+ * the disagreement explains itself.
  */
-.stage {
+main {
   max-width: var(--measure);
   margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.try h2 {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 1rem 0 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/*
+ * Left, the dead system; right, the rewrite. `auto-fit` with a 22rem floor
+ * means the two columns fall into one on a narrow screen without a second
+ * breakpoint, and they stay readable across.
+ */
+.stage {
   display: grid;
   gap: 1.5rem;
   grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
   align-items: start;
-}
-
-.below {
-  max-width: var(--measure);
-  margin: 1.5rem auto 0;
 }
 
 .panel {
@@ -213,15 +303,28 @@ h4 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.35rem 1.5rem 1.6rem;
+  /* The glow edge: ghostlight leaking out from under the card. Translucent and
+     decorative, and no figure ever sits on it. */
+  box-shadow: 0 0 2rem var(--ghost-glow);
 }
 
-/* The lit column is the one giving evidence. The rewrite is not lit yet. */
-.dead {
+/*
+ * The lit column is the one giving evidence. The rewrite is not lit yet.
+ *
+ * Scoped to `.panel`, because `dead` and `rewrite` also name a side on the
+ * reveal and on a ruling card's two answers: unscoped, these borders drew a
+ * stray rule above every one of them.
+ */
+.panel.dead {
   border-top: 2px solid var(--candle);
 }
 
-.rewrite {
+.panel.rewrite {
   border-top: 2px solid var(--line-strong);
+}
+
+.panel.seance {
+  border-top: 2px solid var(--ghost);
 }
 
 .panel h2 {
@@ -259,7 +362,6 @@ h4 {
 
 .placeholder {
   color: var(--ink-dim);
-  font-style: italic;
 }
 
 .error {
@@ -276,6 +378,29 @@ h4 {
 
 .field .cell {
   margin-left: 0;
+}
+
+/* --- results appearing ----------------------------------------------------- */
+
+/*
+ * A result that was not there a moment ago gets one short fade, so the eye is
+ * told where to look. Only `animation` is used and the resting state is never
+ * `opacity: 0`, so holding the animation still under reduced motion leaves the
+ * content visible rather than hiding it.
+ */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.appear {
+  animation: appear calc(var(--motion) * 3) ease-out both;
 }
 
 /* --- the form -------------------------------------------------------------- */
@@ -321,14 +446,14 @@ select {
 
 input:hover,
 select:hover {
-  border-color: var(--candle);
+  border-color: var(--ghost);
 }
 
 input[type="checkbox"] {
   width: auto;
   min-width: 1.15rem;
   min-height: 1.15rem;
-  accent-color: var(--candle);
+  accent-color: var(--ghost);
 }
 
 /* --- the answers ----------------------------------------------------------- */
@@ -429,9 +554,9 @@ input[type="checkbox"] {
 button.summon {
   font: inherit;
   font-weight: 600;
-  color: var(--candle-ink);
-  background: var(--candle);
-  border: 1px solid var(--candle);
+  color: var(--ghost-ink);
+  background: var(--ghost);
+  border: 1px solid var(--ghost);
   border-radius: 0.3rem;
   padding: 0.6rem 1.15rem;
   cursor: pointer;
@@ -441,8 +566,8 @@ button.summon {
 }
 
 button.summon:hover:not([aria-disabled="true"]) {
-  background: var(--candle-bright);
-  border-color: var(--candle-bright);
+  background: var(--ghost-bright);
+  border-color: var(--ghost-bright);
 }
 
 /*
@@ -455,6 +580,7 @@ button.summon[aria-disabled="true"] {
   color: var(--ink-dim);
   border-color: var(--line-strong);
   cursor: progress;
+  box-shadow: none;
 }
 
 .seance-status {
@@ -490,7 +616,7 @@ button.summon[aria-disabled="true"] {
   font-family: var(--mono);
   font-size: 1.4rem;
   font-variant-numeric: tabular-nums;
-  color: var(--candle);
+  color: var(--ghost);
 }
 
 .counters dd.steady {
@@ -513,26 +639,86 @@ button.summon[aria-disabled="true"] {
   margin-right: 0.75rem;
 }
 
-.counterexample {
+/* --- the reveal ------------------------------------------------------------ */
+
+/*
+ * The climax, and the reason the page exists: two numbers that should have been
+ * the same one. Set large, because the whole argument of the project is legible
+ * in the gap between them, and followed by one plain line of why.
+ *
+ * The table underneath is not replaced by this. Seven outputs agreeing is what
+ * makes the eighth worth reading, so the reveal names the disagreement and the
+ * table still shows all of it.
+ */
+.reveal {
+  margin: 1.6rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.reveal-side {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+  gap: 0.4rem 1rem;
   margin: 0;
-  font-family: var(--mono);
-  font-size: 0.88rem;
+}
+
+.reveal-who {
+  color: var(--ink-dim);
+  font-size: 1rem;
+}
+
+.reveal-figure {
+  font-size: clamp(2.75rem, 10vw, 4.5rem);
+  line-height: 1.05;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.reveal-side.dead .reveal-figure {
+  font-family: var(--serif);
+  color: var(--candle);
+}
+
+.reveal-side.rewrite .reveal-figure {
+  color: var(--ink);
+}
+
+.reveal-why {
+  margin: 1rem 0 0;
+  max-width: 46rem;
+  color: var(--ink-dim);
+  font-size: 1rem;
+}
+
+/* --- the counterexample and the table -------------------------------------- */
+
+.counterexample {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0;
+}
+
+/* One label above its value. The pairs are wrapped in a div so each stays
+   together when the grid wraps. */
+.counterexample .pair {
+  display: grid;
+  gap: 0.1rem;
 }
 
 .counterexample dt {
   color: var(--ink-dim);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.82rem;
 }
 
 .counterexample dd {
   margin: 0;
   color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .side-by-side {
@@ -592,7 +778,7 @@ button.summon[aria-disabled="true"] {
 
 /* An open question is lit. A settled one steps back. */
 .ruling-tally.undecided {
-  color: var(--candle);
+  color: var(--ghost);
 }
 
 .ruling-tally.settled {
@@ -608,15 +794,17 @@ button.summon[aria-disabled="true"] {
 
 .ruling-card {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--candle);
+  border-left: 3px solid var(--ghost);
   border-radius: 0.4rem;
   padding: 1.1rem 1.25rem 1.3rem;
   background: var(--paper-card);
+  box-shadow: 0 0 1.5rem var(--ghost-glow);
   transition: border-color var(--motion) ease-out;
 }
 
 .ruling-card.ruled {
   border-left-color: var(--line-strong);
+  box-shadow: none;
 }
 
 .ruling-card h3 {
@@ -634,7 +822,7 @@ button.summon[aria-disabled="true"] {
 }
 
 .ruling-state.undecided {
-  color: var(--candle);
+  color: var(--ghost);
 }
 
 .ruling-state.ruled {
@@ -652,7 +840,7 @@ button.summon[aria-disabled="true"] {
   grid-template-columns: 1fr auto;
   gap: 0.35rem 1rem;
   margin: 0 0 0.95rem;
-  align-items: baseline;
+  align-items: center;
 }
 
 .two-answers dt {
@@ -662,7 +850,11 @@ button.summon[aria-disabled="true"] {
 
 .two-answers dd.answer {
   margin: 0;
-  text-align: right;
+  /* The bar sits beside its own value rather than above or across the card. */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
   font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
 }
@@ -674,6 +866,40 @@ button.summon[aria-disabled="true"] {
 
 .two-answers dd.answer.rewrite {
   color: var(--ink);
+}
+
+/* The figures are read down the column, so they hold a column: without this
+   the two bars sit at slightly different offsets and the pair stops being
+   comparable at a glance. */
+.two-answers .figure {
+  min-width: 4.75rem;
+  text-align: right;
+}
+
+/*
+ * The magnitude of one answer, drawn to the larger of the two so the pair can
+ * be compared at a glance. Fixed at 5rem: it is a cue next to a number, not a
+ * chart, and it must not push the figure off the edge of the card. Decorative
+ * and `aria-hidden`, because the number beside it says the same thing.
+ */
+.bar {
+  flex: 0 0 5rem;
+  width: 5rem;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--paper-sunken);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0.2rem;
+  background: var(--line-strong);
+}
+
+.answer.dead .bar-fill {
+  background: var(--candle);
 }
 
 .ruling-card .question {
@@ -708,7 +934,7 @@ button.rule {
 }
 
 button.rule:hover {
-  border-color: var(--candle);
+  border-color: var(--ghost);
 }
 
 /*
@@ -717,9 +943,9 @@ button.rule:hover {
  * ruled is not a hue a colour-blind reader has to pick out.
  */
 button.rule[aria-pressed="true"] {
-  border-color: var(--candle);
-  color: var(--candle);
-  background: var(--press);
+  border-color: var(--ghost);
+  color: var(--ghost);
+  background: var(--ghost-press);
   font-weight: 600;
 }
 
@@ -749,8 +975,26 @@ button.rule[aria-pressed="true"] {
 /* --- narrow screens -------------------------------------------------------- */
 
 @media (max-width: 34rem) {
-  body {
-    padding: 1.5rem 1rem 3rem;
+  main {
+    padding: 2rem 1rem 3rem;
+  }
+
+  .hero {
+    min-height: min(88vh, 40rem);
+    padding: 4rem 1rem 4.5rem;
+  }
+
+  /* Portrait crops the photograph to its width, so the scene is pulled back
+     towards the monitor rather than left showing empty ground. */
+  .hero-scene {
+    background-image:
+      linear-gradient(to bottom, var(--veil-solid) 0%, var(--veil-solid) 46%, var(--veil-mid) 68%, var(--veil-soft) 100%),
+      linear-gradient(to top, var(--paper) 0%, var(--veil-soft) 14%, transparent 40%),
+      url("./assets/graveyard.webp");
+    background-position:
+      center,
+      center,
+      70% 40%;
   }
 
   /* Stacked, so a label and its control each get the full width. */
@@ -765,14 +1009,20 @@ button.rule[aria-pressed="true"] {
   .ruling-cards {
     grid-template-columns: 1fr;
   }
+
+  /* On a phone the bar would crowd the figure out of the card. */
+  .bar {
+    display: none;
+  }
 }
 
 /* --- reduced motion -------------------------------------------------------- */
 
 /*
  * One switch for the page (Requirement 4.2). Every transition is timed by
- * `--motion`, so zeroing it here stops all of them, and the candle — the only
- * animation — is held still rather than merely slowed.
+ * `--motion`, so zeroing it here stops all of them; the candle and the
+ * results' fade-in are held still rather than merely slowed, and the hero's
+ * button jumps to the result instead of scrolling to it.
  */
 @media (prefers-reduced-motion: reduce) {
   :root {

@@ -85,10 +85,14 @@ export function mountRulings(host: HTMLElement, manifest: CapsuleManifest): Ruli
   function addCard(card: RulingCard): void {
     shown.set(card.key, { card });
     empty.hidden = true;
-    list.append(cardView(card, (decision) => {
+    const view = cardView(card, (decision) => {
       shown.set(card.key, { card, decision });
       updateTally();
-    }));
+    });
+    // A card that arrives from a run fades in once, held still under
+    // prefers-reduced-motion.
+    view.classList.add("appear");
+    list.append(view);
   }
 
   /**
@@ -138,11 +142,16 @@ function cardView(card: RulingCard, onRule: (decision: Decision) => void): HTMLE
     const answers = document.createElement("dl");
     answers.className = "two-answers";
     for (const disagreement of card.disagreements) {
+      // Each bar is drawn to the larger of this pair, so the two are comparable
+      // with each other and with nothing else on the card.
+      const scale = disagreement.magnitudes
+        ? Math.max(Math.abs(disagreement.magnitudes.dead), Math.abs(disagreement.magnitudes.rewrite))
+        : 0;
       answers.append(
         answerTerm(`Old system — ${disagreement.output}`, disagreement.cell, "dead"),
-        answerValue(disagreement.dead, "dead"),
+        answerValue(disagreement.dead, "dead", share(disagreement.magnitudes?.dead, scale)),
         answerTerm(`The rewrite — ${disagreement.output}`, disagreement.cell, "rewrite"),
-        answerValue(disagreement.rewrite, "rewrite"),
+        answerValue(disagreement.rewrite, "rewrite", share(disagreement.magnitudes?.rewrite, scale)),
       );
     }
     article.append(answers);
@@ -234,11 +243,38 @@ function answerTerm(label: string, cell: string, side: string): HTMLElement {
   return term;
 }
 
-function answerValue(value: string, side: string): HTMLElement {
+/**
+ * One answer, with its magnitude bar beside it.
+ *
+ * The bar is a cue, not a chart: fixed width, next to its own figure, and
+ * `aria-hidden`, because the figure already says the number. Two answers 41 and
+ * 40 give two bars that are nearly the same length, which is the point — the
+ * rewrite is close enough to pass a unit test and still wrong.
+ */
+function answerValue(value: string, side: string, share?: number): HTMLElement {
   const detail = document.createElement("dd");
   detail.className = `answer ${side}`;
-  detail.textContent = value;
+  if (share !== undefined) {
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    bar.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("span");
+    fill.className = "bar-fill";
+    fill.style.width = `${(share * 100).toFixed(1)}%`;
+    bar.append(fill);
+    detail.append(bar);
+  }
+  const figure = document.createElement("span");
+  figure.className = "figure";
+  figure.textContent = value;
+  detail.append(figure);
   return detail;
+}
+
+/** How much of the bar this value fills. Undefined when there is nothing to scale to. */
+function share(value: number | undefined, scale: number): number | undefined {
+  if (value === undefined || !Number.isFinite(value) || scale <= 0) return undefined;
+  return Math.min(1, Math.abs(value) / scale);
 }
 
 function plural(n: number, word: string): string {

@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# The hero's source render (4.5 MB). Only the 1600px WebP beside it ships;
+# see docs/BUILD-LOG.md for where the source came from.
+playground/src/assets/graveyard.jpg
 playground/dist/
 # Copied from capsules/ by scripts/copy-capsules.ts; capsules/ is the source of truth.
 playground/public/

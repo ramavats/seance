@@ -8,10 +8,13 @@
  * answers side by side. The seed is fixed at 42 and shown, because a
  * counterexample nobody can reproduce is an anecdote.
  */
-import type { CapsuleOutput, CellInput } from "../../src/core/capsule.js";
+import type { CapsuleInput, CapsuleManifest, CapsuleOutput, CellInput } from "../../src/core/capsule.js";
 import type { Oracle } from "../../src/core/oracle.js";
 import { DEFAULT_NUM_RUNS, DEFAULT_SEED } from "../../src/diff/compare.js";
 import { answerRows, describeInputs } from "./compare-view.js";
+import { inputLabel, toFieldValue } from "./fields.js";
+import { BLANK_DISPLAY } from "./format.js";
+import { revealFor } from "./reveal.js";
 import type { SeanceMessage, SeanceVerdict, StartSeance } from "./seance-protocol.js";
 
 /** How many shrinking steps stay on screen. The last one is the minimal input. */
@@ -25,8 +28,14 @@ const SHRINK_LOG_LIMIT = 6;
  */
 export type VerdictListener = (verdict: SeanceVerdict) => void;
 
-export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: VerdictListener): void {
-  const { outputs } = oracle.manifest;
+export interface SeancePanel {
+  /** Hold the séance, as if its own button had been pressed. */
+  hold(): void;
+}
+
+export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: VerdictListener): SeancePanel {
+  const { manifest } = oracle;
+  const { outputs } = manifest;
   host.replaceChildren();
 
   const heading = document.createElement("h2");
@@ -74,7 +83,13 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
 
   let worker: Worker | undefined;
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click", hold);
+
+  // The hero's button runs this same séance, so there is one run and one
+  // result on the page rather than two that could disagree.
+  return { hold };
+
+  function hold(): void {
     // `aria-disabled` rather than `disabled` while the run is on: a disabled
     // button loses focus, which would drop a keyboard user back to the top of
     // the page at the one moment the page is doing something (Requirement 4.2).
@@ -87,6 +102,7 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
     shrinkSection.hidden = true;
     verdictSection.replaceChildren();
     verdictSection.hidden = true;
+    verdictSection.classList.remove("appear");
     status.textContent = "Summoning the capsule in a worker…";
     status.className = "seance-status working";
     button.setAttribute("aria-disabled", "true");
@@ -105,13 +121,13 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
           return;
         case "diverged":
           runsValue.textContent = String(message.runs);
-          status.textContent = `Order ${ordinal(message.runs)} disagreed. Shrinking it to the smallest order that still does.`;
+          status.textContent = `Order ${message.runs} disagreed. Shrinking it to the smallest order that still does.`;
           shrinkSection.hidden = false;
-          appendShrink(shrinkLog, `order ${ordinal(message.runs)}`, message.inputs);
+          appendShrink(shrinkLog, `order ${message.runs}`, message.inputs);
           return;
         case "shrink":
           shrinksValue.textContent = String(message.shrinks);
-          appendShrink(shrinkLog, `step ${message.shrinks}`, message.inputs);
+          appendShrink(shrinkLog, `step ${message.shrinks}`, message.inputs, message.shrinks);
           return;
         case "verdict":
           finish(message);
@@ -138,7 +154,7 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
       numRuns: DEFAULT_NUM_RUNS,
     };
     worker.postMessage(start);
-  });
+  }
 
   function release(): void {
     button.setAttribute("aria-disabled", "false");
@@ -154,10 +170,13 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
       status.textContent = `Every one of ${verdict.runs.toLocaleString("en")} orders agreed. The rewrite answers what the spreadsheet answered.`;
       status.className = "seance-status agreed";
     } else {
-      status.textContent = `The rewrite lied. Found on order ${ordinal(verdict.runs)} with seed ${verdict.seed}, shrunk ${verdict.shrinks} times to this:`;
+      status.textContent = `The rewrite lied. Found on order ${verdict.runs} with seed ${verdict.seed}, shrunk ${verdict.shrinks} times to this:`;
       status.className = "seance-status diverged";
-      verdictSection.replaceChildren(...counterexampleView(outputs, verdict));
+      verdictSection.replaceChildren(...counterexampleView(manifest, verdict));
       verdictSection.hidden = false;
+      // The result was not there a moment ago, so it fades in once. Held still
+      // under prefers-reduced-motion.
+      verdictSection.classList.add("appear");
     }
     release();
     // After the display, so a listener that throws cannot leave the button
@@ -166,21 +185,23 @@ export function mountSeance(host: HTMLElement, oracle: Oracle, onVerdict?: Verdi
   }
 }
 
-/** The minimal input, then both sides' answers to it in one table. */
-function counterexampleView(outputs: readonly CapsuleOutput[], verdict: SeanceVerdict): HTMLElement[] {
+/** The reveal, the minimal input, then both sides' answers to it in one table. */
+function counterexampleView(manifest: CapsuleManifest, verdict: SeanceVerdict): HTMLElement[] {
+  const { outputs } = manifest;
   const nodes: HTMLElement[] = [];
+
+  // First, because it is the point: the two numbers that should have been one.
+  const reveal = revealFor(outputs, verdict.diffs);
+  if (reveal) nodes.push(revealView(reveal));
 
   if (verdict.counterexample) {
     const heading = document.createElement("h3");
     heading.textContent = "The smallest order that disagrees";
     const inputs = document.createElement("dl");
     inputs.className = "counterexample";
+    const declared = new Map(manifest.inputs.map((input) => [input.name, input]));
     for (const [name, value] of Object.entries(verdict.counterexample)) {
-      const term = document.createElement("dt");
-      term.textContent = name;
-      const detail = document.createElement("dd");
-      detail.textContent = value === null || value === "" ? "(blank)" : String(value);
-      inputs.append(term, detail);
+      inputs.append(inputPair(name, declared.get(name), value));
     }
     nodes.push(heading, inputs);
   }
@@ -229,6 +250,56 @@ function counterexampleView(outputs: readonly CapsuleOutput[], verdict: SeanceVe
   return nodes;
 }
 
+/**
+ * The disagreement, in two figures and one line of why.
+ *
+ * Both sentences are real sentences — "The spreadsheet says −41." — with the
+ * figure set large inside them, so what a reader sees and what a screen reader
+ * announces are the same statement.
+ */
+function revealView(reveal: { output: string; dead: string; rewrite: string; why?: string }): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "reveal";
+  section.append(revealSide("The spreadsheet says", reveal.dead, "dead"), revealSide("The rewrite says", reveal.rewrite, "rewrite"));
+  if (reveal.why) {
+    const why = document.createElement("p");
+    why.className = "reveal-why";
+    why.textContent = reveal.why;
+    section.append(why);
+  }
+  return section;
+}
+
+function revealSide(who: string, value: string, side: string): HTMLElement {
+  const line = document.createElement("p");
+  line.className = `reveal-side ${side}`;
+  const label = document.createElement("span");
+  label.className = "reveal-who";
+  label.textContent = who;
+  const figure = document.createElement("span");
+  figure.className = "reveal-figure";
+  figure.textContent = value;
+  line.append(label, figure);
+  return line;
+}
+
+/**
+ * One input of the counterexample: the capsule's own label above the value.
+ *
+ * The value goes through the same conversion the form uses, so a date reads as
+ * a date rather than as the serial number the cell holds.
+ */
+function inputPair(name: string, input: CapsuleInput | undefined, value: CellInput): HTMLElement {
+  const pair = document.createElement("div");
+  pair.className = "pair";
+  const term = document.createElement("dt");
+  term.textContent = inputLabel(input ?? { name });
+  const detail = document.createElement("dd");
+  detail.textContent = value === null || value === "" ? BLANK_DISPLAY : input ? toFieldValue(input, value) : String(value);
+  pair.append(term, detail);
+  return pair;
+}
+
 function valueCell(text: string): HTMLElement {
   const td = document.createElement("td");
   td.textContent = text;
@@ -246,14 +317,38 @@ function headerRow(labels: string[]): HTMLElement {
   return tr;
 }
 
-function appendShrink(log: HTMLElement, label: string, inputs: Record<string, CellInput>): void {
+/**
+ * One line of the shrinking log.
+ *
+ * Shrinking reports a step whenever a smaller candidate still diverges, and
+ * several consecutive steps often land on the same input — fast-check tried a
+ * different component each time and got nowhere. Printing that input five
+ * times reads as five discoveries, so consecutive identical lines are
+ * collapsed into one whose label names the range of steps it stands for. The
+ * step count itself is never fudged: the counter above the log still shows
+ * every step the run took.
+ */
+function appendShrink(log: HTMLElement, label: string, inputs: Record<string, CellInput>, step?: number): void {
+  const line = describeInputs(inputs);
+  const last = log.lastElementChild as HTMLElement | null;
+  if (last?.dataset.inputs === line) {
+    // Same input as the line above: widen that line's label instead of adding one.
+    const from = last.dataset.from;
+    if (from !== undefined && step !== undefined) {
+      last.querySelector(".shrink-label")!.textContent = `steps ${from}–${step}`;
+    }
+    return;
+  }
+
   const item = document.createElement("li");
+  item.dataset.inputs = line;
+  if (step !== undefined) item.dataset.from = String(step);
   const name = document.createElement("span");
   name.className = "shrink-label";
   name.textContent = label;
   const detail = document.createElement("span");
   detail.className = "shrink-inputs";
-  detail.textContent = describeInputs(inputs);
+  detail.textContent = line;
   item.append(name, detail);
   log.append(item);
   while (log.children.length > SHRINK_LOG_LIMIT) log.removeChild(log.firstElementChild!);
@@ -268,8 +363,4 @@ function counter(host: HTMLElement, label: string, initial: string): HTMLElement
   return value;
 }
 
-function ordinal(n: number): string {
-  const rest = n % 100;
-  if (rest >= 11 && rest <= 13) return `${n}th`;
-  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
-}
+
