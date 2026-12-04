@@ -2,33 +2,34 @@
  * The playground: the dead system, answering questions in a browser tab.
  *
  * The pumpkin pricing spreadsheet was deleted. This page fetches its capsule,
- * wakes the oracle and shows the spreadsheet's declared inputs as a form with
- * its outputs beside them, recalculated on every keystroke (Requirement 1.1).
- * The oracle runs synchronously in the page, so an answer lands in the same
- * frame as the keystroke rather than after a round trip (Requirement 1.2); the
- * measured time is shown so that claim can be checked rather than believed.
+ * wakes the oracle and tells the story in the order it happened:
  *
- * The page leads with the result, not the controls. The hero's one button holds
- * the séance — a differential run in a Web Worker that finds the input where
- * the rewrite and the spreadsheet part company (Requirement 2.2) — and the form
- * below it, beside the rewrite answering the same questions with its own code
- * and passing its own unit tests (Requirement 2.1), is there for anyone who
- * wants to ask something of their own. What the run finds is not a bug yet, so it ends
- * up on a ruling card: the order in plain words, both answers, and the question
- * left open until a person answers it (Requirement 3.1). Their answer is
- * written out as a spec requirement in EARS form (Requirement 3.2).
+ * 1. The rewrite, and its two unit tests passing (Requirement 2.1).
+ * 2. The séance: a differential run in a Web Worker that finds the order where
+ *    the rewrite and the spreadsheet part company (Requirement 2.2), with the
+ *    two disagreeing figures set large under the cell's own formula.
+ * 3. The ruling: the disagreement is not a bug yet, so it lands on a card that
+ *    asks a person which side is right, and writes their answer down as an
+ *    EARS requirement (Requirements 3.1, 3.2).
+ * 4. The sheet itself, for anyone who wants to ask it something: the workbook's
+ *    own rows and labels, its inputs editable in column B, recalculated on every
+ *    keystroke (Requirements 1.1, 1.2), and the rewrite's answer to the same
+ *    order beside each one in column C.
  *
  * Nothing here calls a model. The whole page is the capsule plus the formula
- * engine, which is why it gives the same answers in January as it does today —
- * the EARS text included, since it is composed from the capsule's own data.
+ * engine, which is why it gives the same answers in January as it does today.
  */
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import type { CellInput } from "../../src/core/capsule.js";
 import type { Oracle } from "../../src/core/oracle.js";
 import { summon } from "./capsule-client.js";
 import { coerceFieldValue, toFieldValue, toFormField, type FormField } from "./fields.js";
-import { formatOutput } from "./format.js";
-import { mountRewrite, type RewritePanel } from "./rewrite-panel.js";
+import { mountRewrite, rewriteRows } from "./rewrite-panel.js";
 import { mountRulings } from "./rulings-panel.js";
 import { mountSeance } from "./seance-panel.js";
 
@@ -37,7 +38,7 @@ const CAPSULE_ID = "pumpkin-pricing";
 /** Requirement 1.2. Over this, the answer stopped feeling live. */
 const LIVE_BUDGET_MS = 100;
 
-const panel = must<HTMLElement>("#dead");
+const sheetHost = must<HTMLElement>("#dead");
 const statusLine = must<HTMLElement>("#dead-status");
 const rewritePanel = must<HTMLElement>("#rewrite");
 const seancePanel = must<HTMLElement>("#seance");
@@ -50,8 +51,8 @@ async function boot(): Promise<void> {
   try {
     const oracle = await summon(CAPSULE_ID);
     statusLine.remove();
-    panel.removeAttribute("aria-busy");
-    const rewrite = mountRewrite(rewritePanel, oracle);
+    sheetHost.removeAttribute("aria-busy");
+    mountRewrite(rewritePanel, oracle);
     const rulings = mountRulings(rulingsPanel, oracle.manifest);
     // The séance says the two disagree; the cards ask a person who is right.
     const seance = mountSeance(seancePanel, oracle, (verdict) => rulings.show(verdict));
@@ -61,13 +62,13 @@ async function boot(): Promise<void> {
       seance.hold();
       seancePanel.scrollIntoView({ block: "start" });
       // Focus follows the scroll, so Tab continues from the result rather than
-      // from the hero. preventScroll, because scrollIntoView already did it —
+      // from the hero. preventScroll, because scrollIntoView already did it,
       // and it is the one that honours scroll-behavior.
       seancePanel.focus({ preventScroll: true });
     });
-    render(oracle, rewrite);
+    renderSheet(oracle);
   } catch (err) {
-    panel.removeAttribute("aria-busy");
+    sheetHost.removeAttribute("aria-busy");
     statusLine.textContent = `The capsule would not open: ${err instanceof Error ? err.message : String(err)}`;
     statusLine.classList.add("error");
     // Nothing to summon, so the hero's button says so rather than doing nothing.
@@ -76,121 +77,220 @@ async function boot(): Promise<void> {
   }
 }
 
-function render(oracle: Oracle, rewrite: RewritePanel): void {
+/**
+ * The workbook as it was: its own row numbers, its own column A labels, its
+ * inputs in column B as live controls and its outputs in column B as the
+ * spreadsheet's answers. Column C never existed in the original; it is the
+ * rewrite, answering beside it.
+ */
+function renderSheet(oracle: Oracle): void {
   const { manifest } = oracle;
+  const inputsByRow = new Map(manifest.inputs.map((input) => [rowOf(input.cell), input]));
+  const outputsByRow = new Map(manifest.outputs.map((output) => [rowOf(output.cell), output]));
+  const lastRow = Math.max(...inputsByRow.keys(), ...outputsByRow.keys());
+  const saved = oracle.savedInputs();
 
-  const heading = document.createElement("h2");
-  heading.textContent = manifest.title;
-  const provenance = document.createElement("p");
-  provenance.className = "provenance";
-  provenance.textContent = manifest.diedOn
-    ? `${manifest.description} Switched off ${manifest.diedOn}.`
-    : manifest.description;
+  // The formulas never change, so they are read once.
+  const formulas = new Map(manifest.outputs.map((output) => [output.cell, oracle.explain(output.cell).formula ?? ""]));
+
+  const bar = document.createElement("div");
+  bar.className = "formula-bar";
+  const nameBox = document.createElement("span");
+  nameBox.className = "name-box";
+  const fx = document.createElement("span");
+  fx.className = "fx";
+  fx.setAttribute("aria-hidden", "true");
+  fx.textContent = "fx";
+  const formulaText = document.createElement("code");
+  formulaText.className = "formula";
+  bar.append(nameBox, fx, formulaText);
+  // Polite: it changes as the reader moves through the rows.
+  bar.setAttribute("aria-live", "polite");
+
+  const table = document.createElement("table");
+  table.className = "sheet";
+  const caption = document.createElement("caption");
+  caption.className = "visually-hidden";
+  caption.textContent = `${manifest.title}: the spreadsheet's answers in column B, the rewrite's in column C`;
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  const corner = document.createElement("td");
+  corner.className = "corner";
+  headRow.append(
+    corner,
+    columnHead("A", ""),
+    columnHead("B", "The spreadsheet"),
+    columnHead("C", "The rewrite"),
+  );
+  head.append(headRow);
+  const body = document.createElement("tbody");
 
   const form = document.createElement("form");
-  form.className = "inputs";
+  form.className = "sheet-form";
   // Nothing to submit to: every change is already answered.
   form.addEventListener("submit", (e) => e.preventDefault());
 
-  /** The live controls, so a recalculation can read them all without touching the DOM by name. */
   const controls = new Map<string, HTMLInputElement | HTMLSelectElement>();
-  // The workbook's own last saved inputs: the state the spreadsheet died in.
-  const saved = oracle.savedInputs();
+  const deadCells = new Map<string, HTMLElement>();
+  const rewriteCells = new Map<string, HTMLElement>();
 
-  for (const input of manifest.inputs) {
-    const field = toFormField(input);
-    const control = createControl(field);
-    control.id = `field-${input.name}`;
-    control.name = input.name;
-    setControlValue(control, field, toFieldValue(input, saved[input.name] ?? null));
-    controls.set(input.name, control);
-    form.append(fieldRow(field, control, input.cell));
-  }
+  const show = (cell: string, text: string): void => {
+    nameBox.textContent = cell;
+    formulaText.textContent = text;
+  };
 
-  const answers = document.createElement("dl");
-  answers.className = "answers";
-  const answerCells = new Map<string, HTMLElement>();
-  for (const output of manifest.outputs) {
-    const { row, value } = answerRow(output.name, output.cell);
-    answerCells.set(output.name, value);
-    answers.append(...row);
+  for (let r = 1; r <= lastRow; r++) {
+    const tr = document.createElement("tr");
+    const rowNumber = document.createElement("td");
+    rowNumber.className = "rownum";
+    rowNumber.setAttribute("aria-hidden", "true");
+    rowNumber.textContent = String(r);
+    tr.append(rowNumber);
+
+    const label = labelText(oracle, `A${r}`);
+    const input = inputsByRow.get(r);
+    const output = outputsByRow.get(r);
+
+    if (input) {
+      const field = toFormField(input);
+      const control = createControl(field);
+      control.id = `field-${input.name}`;
+      control.name = input.name;
+      setControlValue(control, field, toFieldValue(input, saved[input.name] ?? null));
+      controls.set(input.name, control);
+
+      const th = document.createElement("th");
+      th.scope = "row";
+      const labelEl = document.createElement("label");
+      labelEl.htmlFor = control.id;
+      labelEl.textContent = label || field.label;
+      th.append(labelEl);
+
+      const b = document.createElement("td");
+      b.className = "cell-input";
+      b.append(control);
+      const c = document.createElement("td");
+      c.className = "cell-na";
+      tr.className = "row-input";
+      tr.append(th, b, c);
+      control.addEventListener("focus", () => show(input.cell, control.value || "(blank)"));
+      control.addEventListener("input", () => show(input.cell, control.value || "(blank)"));
+    } else if (output) {
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = label || output.name;
+      const b = document.createElement("td");
+      b.className = "cell-dead";
+      const c = document.createElement("td");
+      c.className = "cell-rewrite";
+      deadCells.set(output.name, b);
+      rewriteCells.set(output.name, c);
+      tr.className = "row-output";
+      // A row can be stepped onto to read its formula in the bar, as in Excel.
+      tr.tabIndex = 0;
+      tr.dataset.cell = output.cell;
+      const reveal = (): void => show(output.cell, formulas.get(output.cell) ?? "");
+      tr.addEventListener("focus", reveal);
+      tr.addEventListener("pointerenter", reveal);
+      tr.append(th, b, c);
+    } else {
+      // A row of the workbook that is neither: its title, a gap, a heading.
+      const a = document.createElement("td");
+      a.className = r === 1 ? "cell-title" : "cell-text";
+      a.textContent = label;
+      // The title overflows across the row, the way a long label does in Excel.
+      if (r === 1) a.colSpan = 3;
+      tr.append(a);
+      if (r !== 1) tr.append(document.createElement("td"), document.createElement("td"));
+      tr.className = label ? "row-text" : "row-gap";
+    }
+    body.append(tr);
   }
+  table.append(caption, head, body);
 
   const latency = document.createElement("p");
   latency.className = "latency";
   latency.setAttribute("aria-live", "polite");
 
-  const answersSection = document.createElement("section");
-  answersSection.className = "answers-panel";
-  const answersHeading = document.createElement("h3");
-  answersHeading.textContent = "What it answered";
-  answersSection.append(answersHeading, answers, latency);
-
-  panel.append(heading, provenance, form, answersSection);
+  const frame = document.createElement("div");
+  frame.className = "sheet-frame";
+  const scroller = document.createElement("div");
+  scroller.className = "sheet-scroll";
+  scroller.append(table);
+  frame.append(bar, scroller);
+  // The form wraps the whole sheet, so every control's input event reaches it.
+  form.append(frame);
+  sheetHost.append(form, latency);
 
   const recalculate = (): void => {
     const inputs: Record<string, CellInput> = {};
     for (const input of manifest.inputs) {
-      const control = controls.get(input.name)!;
-      inputs[input.name] = coerceFieldValue(input, readControl(control));
-    }
-    const started = performance.now();
-    const result = oracle.ask(inputs);
-    const elapsed = performance.now() - started;
-
-    for (const output of manifest.outputs) {
-      answerCells.get(output.name)!.textContent = formatOutput(output, result[output.name]);
+      inputs[input.name] = coerceFieldValue(input, readControl(controls.get(input.name)!));
     }
     // Timed around the oracle alone: Requirement 1.2 is about how fast the dead
     // system answers, not about how long the page takes to draw the rewrite.
-    latency.textContent = `answered in ${elapsed.toFixed(1)} ms`;
-    latency.classList.toggle("over-budget", elapsed > LIVE_BUDGET_MS);
+    const started = performance.now();
+    oracle.ask(inputs);
+    const elapsed = performance.now() - started;
 
-    rewrite.update(inputs);
+    let disagreements = 0;
+    for (const row of rewriteRows(oracle, inputs)) {
+      deadCells.get(row.output)!.textContent = row.dead;
+      const c = rewriteCells.get(row.output)!;
+      c.replaceChildren(document.createTextNode(row.rewrite));
+      c.classList.toggle("disagrees", !row.agrees);
+      if (!row.agrees) {
+        disagreements++;
+        // Said in words as well as in colour, so it survives greyscale and a screen reader.
+        const mark = document.createElement("span");
+        mark.className = "disagrees-mark";
+        mark.textContent = "disagrees";
+        c.append(mark);
+      }
+    }
+    latency.textContent =
+      `The spreadsheet answered in ${elapsed.toFixed(1)} ms. ` +
+      (disagreements === 0
+        ? "The rewrite agrees on every row for this order."
+        : `The rewrite disagrees on ${disagreements} ${disagreements === 1 ? "row" : "rows"} for this order.`);
+    latency.classList.toggle("over-budget", elapsed > LIVE_BUDGET_MS);
   };
 
   // `input` rather than `change`, so a typed digit is answered before focus moves.
   form.addEventListener("input", recalculate);
   recalculate();
+
+  // Open on the order total, the figure a business owner would look at first.
+  const total = manifest.outputs.find((o) => o.name === "orderTotal") ?? manifest.outputs[0];
+  if (total) show(total.cell, formulas.get(total.cell) ?? "");
 }
 
-/** One labelled control, with the capsule's own description and the cell it came from. */
-function fieldRow(field: FormField, control: HTMLElement, cell: string): HTMLElement {
-  const row = document.createElement("div");
-  row.className = "field";
-
-  const label = document.createElement("label");
-  label.htmlFor = `field-${field.name}`;
-  label.textContent = field.label;
-
-  const address = document.createElement("span");
-  address.className = "cell";
-  address.textContent = cell;
-
-  row.append(label, control, address);
-
-  if (field.description) {
-    const hint = document.createElement("p");
-    hint.className = "hint";
-    hint.id = `hint-${field.name}`;
-    hint.textContent = field.description;
-    control.setAttribute("aria-describedby", hint.id);
-    row.append(hint);
+function columnHead(letter: string, name: string): HTMLElement {
+  const th = document.createElement("th");
+  th.scope = "col";
+  const l = document.createElement("span");
+  l.className = "col-letter";
+  l.textContent = letter;
+  th.append(l);
+  if (name) {
+    const n = document.createElement("span");
+    n.className = "col-name";
+    n.textContent = name;
+    th.append(n);
+  } else {
+    th.className = "col-a";
   }
-  return row;
+  return th;
 }
 
-function answerRow(name: string, cell: string): { row: HTMLElement[]; value: HTMLElement } {
-  const term = document.createElement("dt");
-  term.textContent = name;
-  const address = document.createElement("span");
-  address.className = "cell";
-  address.textContent = cell;
-  term.append(address);
+/** What the workbook itself wrote in a label cell, or "" for an empty one. */
+function labelText(oracle: Oracle, cell: string): string {
+  const value = oracle.explain(cell).value;
+  return value === null || typeof value === "object" ? "" : String(value);
+}
 
-  const value = document.createElement("dd");
-  value.className = "answer";
-  return { row: [term, value], value };
+function rowOf(cell: string): number {
+  return Number(cell.replace(/^[A-Z]+/, ""));
 }
 
 function createControl(field: FormField): HTMLInputElement | HTMLSelectElement {
@@ -208,6 +308,7 @@ function createControl(field: FormField): HTMLInputElement | HTMLSelectElement {
     if (field.max !== undefined) input.max = field.max;
     if (field.step !== undefined) input.step = field.step;
   }
+  if (field.description) input.title = field.description;
   return input;
 }
 
@@ -233,3 +334,4 @@ function must<T extends Element>(selector: string): T {
   if (!el) throw new Error(`The page is missing ${selector}`);
   return el;
 }
+

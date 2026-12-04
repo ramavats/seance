@@ -31,6 +31,7 @@ import {
   type RulingCard,
 } from "./rulings.js";
 import type { SeanceVerdict } from "./seance-protocol.js";
+import { humanLabel } from "./fields.js";
 
 export interface RulingsPanel {
   /** Offer the séance's verdict for ruling. Called once per run. */
@@ -42,13 +43,13 @@ export function mountRulings(host: HTMLElement, manifest: CapsuleManifest): Ruli
 
   const heading = document.createElement("h2");
   heading.id = "rulings-title";
-  heading.textContent = "The rulings";
+  heading.textContent = "Who is right?";
 
   const explainer = document.createElement("p");
-  explainer.className = "provenance";
+  explainer.className = "standfirst";
   explainer.textContent =
-    "A disagreement is not yet a bug. Either the spreadsheet was right, or it was wrong and the business lived with it " +
-    "for five years. Only a person can say which — and whichever they say becomes a requirement.";
+    "A disagreement is not a bug yet. Either the spreadsheet was right, or it was wrong and the business lived with " +
+    "it for five years. Only a person can say which, and whatever they decide becomes a requirement.";
 
   const tally = document.createElement("p");
   tally.className = "ruling-tally";
@@ -60,9 +61,12 @@ export function mountRulings(host: HTMLElement, manifest: CapsuleManifest): Ruli
 
   const empty = document.createElement("p");
   empty.className = "placeholder";
-  empty.textContent = "Nothing to rule on yet. Hold the séance above.";
+  empty.textContent = "Nothing to rule on yet. Hold the séance above, and any disagreement it finds lands here.";
 
-  host.append(heading, explainer, tally, list, empty);
+  const head = document.createElement("div");
+  head.className = "act-head";
+  head.append(heading, explainer);
+  host.append(head, tally, list, empty);
 
   /** Every card on screen, by key, with the ruling it currently carries. */
   const shown = new Map<string, { card: RulingCard; decision?: Decision }>();
@@ -125,7 +129,9 @@ function cardView(card: RulingCard, onRule: (decision: Decision) => void): HTMLE
 
   const title = document.createElement("h3");
   title.id = `ruling-${slug(card.key)}`;
-  title.textContent = cardSubject(card);
+  title.textContent = card.disagreements.length > 0
+    ? sentenceList(card.disagreements.map((d) => humanLabel(d.output)))
+    : cardSubject(card);
   article.setAttribute("aria-labelledby", title.id);
 
   const state = document.createElement("p");
@@ -139,21 +145,38 @@ function cardView(card: RulingCard, onRule: (decision: Decision) => void): HTMLE
   article.append(title, state, situation);
 
   if (card.disagreements.length > 0) {
-    const answers = document.createElement("dl");
+    // One small table: each disputed output, and what each side answered.
+    const answers = document.createElement("table");
     answers.className = "two-answers";
-    for (const disagreement of card.disagreements) {
-      // Each bar is drawn to the larger of this pair, so the two are comparable
-      // with each other and with nothing else on the card.
-      const scale = disagreement.magnitudes
-        ? Math.max(Math.abs(disagreement.magnitudes.dead), Math.abs(disagreement.magnitudes.rewrite))
-        : 0;
-      answers.append(
-        answerTerm(`Old system — ${disagreement.output}`, disagreement.cell, "dead"),
-        answerValue(disagreement.dead, "dead", share(disagreement.magnitudes?.dead, scale)),
-        answerTerm(`The rewrite — ${disagreement.output}`, disagreement.cell, "rewrite"),
-        answerValue(disagreement.rewrite, "rewrite", share(disagreement.magnitudes?.rewrite, scale)),
-      );
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    for (const label of ["", "The spreadsheet", "The rewrite"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headRow.append(th);
     }
+    head.append(headRow);
+    const body = document.createElement("tbody");
+    for (const disagreement of card.disagreements) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = humanLabel(disagreement.output);
+      const address = document.createElement("span");
+      address.className = "cell";
+      address.textContent = disagreement.cell;
+      name.append(" ", address);
+      const dead = document.createElement("td");
+      dead.className = "dead";
+      dead.textContent = disagreement.dead;
+      const rewrite = document.createElement("td");
+      rewrite.className = "rewrite";
+      rewrite.textContent = disagreement.rewrite;
+      tr.append(name, dead, rewrite);
+      body.append(tr);
+    }
+    answers.append(head, body);
     article.append(answers);
   } else {
     const summary = document.createElement("p");
@@ -232,49 +255,11 @@ function cardView(card: RulingCard, onRule: (decision: Decision) => void): HTMLE
   }
 }
 
-function answerTerm(label: string, cell: string, side: string): HTMLElement {
-  const term = document.createElement("dt");
-  term.className = side;
-  term.textContent = label;
-  const address = document.createElement("span");
-  address.className = "cell";
-  address.textContent = cell;
-  term.append(address);
-  return term;
-}
-
-/**
- * One answer, with its magnitude bar beside it.
- *
- * The bar is a cue, not a chart: fixed width, next to its own figure, and
- * `aria-hidden`, because the figure already says the number. Two answers 41 and
- * 40 give two bars that are nearly the same length, which is the point — the
- * rewrite is close enough to pass a unit test and still wrong.
- */
-function answerValue(value: string, side: string, share?: number): HTMLElement {
-  const detail = document.createElement("dd");
-  detail.className = `answer ${side}`;
-  if (share !== undefined) {
-    const bar = document.createElement("span");
-    bar.className = "bar";
-    bar.setAttribute("aria-hidden", "true");
-    const fill = document.createElement("span");
-    fill.className = "bar-fill";
-    fill.style.width = `${(share * 100).toFixed(1)}%`;
-    bar.append(fill);
-    detail.append(bar);
-  }
-  const figure = document.createElement("span");
-  figure.className = "figure";
-  figure.textContent = value;
-  detail.append(figure);
-  return detail;
-}
-
-/** How much of the bar this value fills. Undefined when there is nothing to scale to. */
-function share(value: number | undefined, scale: number): number | undefined {
-  if (value === undefined || !Number.isFinite(value) || scale <= 0) return undefined;
-  return Math.min(1, Math.abs(value) / scale);
+/** ["Damage credit", "Order total"] as "Damage credit and order total". */
+function sentenceList(items: string[]): string {
+  const lowered = items.map((item, i) => (i === 0 ? item : item.charAt(0).toLowerCase() + item.slice(1)));
+  if (lowered.length <= 1) return lowered.join("");
+  return `${lowered.slice(0, -1).join(", ")} and ${lowered[lowered.length - 1]}`;
 }
 
 function plural(n: number, word: string): string {

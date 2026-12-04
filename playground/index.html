@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Séance — ask the dead pumpkin spreadsheet</title>
+    <title>Séance: ask the dead pumpkin spreadsheet</title>
     <meta
       name="description"
-      content="A deleted pricing spreadsheet, sealed into a capsule and still able to answer questions."
+      content="A deleted pricing spreadsheet, sealed into a capsule and still able to answer questions. Its rewrite passes its unit tests; the spreadsheet says it's wrong."
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0910" />
+    <meta name="theme-color" content="#0f0b15" />
   </head>
   <body>
     <!--
@@ -22,60 +22,63 @@
       <!--
         The scene, as a background: decorative, so it is a div with no
         alternative text rather than an image element that a screen reader
-        would announce. The veil over it is a gradient of palette tokens, which is
-        what keeps the headline above AA no matter how the photograph is
-        cropped.
+        would announce. The veil over it is built from palette tokens, which is
+        what keeps the headline above AA however the photograph is cropped.
       -->
       <div class="hero-scene" aria-hidden="true"></div>
 
       <div class="hero-words">
         <h1>Séance</h1>
         <p class="tagline">Your rewrite passes its unit tests. The dead spreadsheet says it's wrong.</p>
-        <button id="hold-seance" class="summon summon-hero" type="button">Hold the séance</button>
+        <div class="hero-action">
+          <button id="hold-seance" class="summon summon-hero" type="button">Hold the séance</button>
+          <p class="hero-note">Asks up to 2,000 orders of both systems, here in your browser. No server, no AI.</p>
+        </div>
       </div>
     </header>
 
     <main id="main">
       <!--
-        The result first: the séance, then the rulings it opens, then the live
-        form. tabindex="-1" so the hero's button can move focus here as well as
-        scroll, rather than leaving a keyboard user at the top of the page.
+        The story in the order it happened: the rewrite and its passing tests,
+        the séance that catches it, the ruling only a person can make, and then
+        the dead spreadsheet itself for anyone who wants to ask it something.
       -->
-      <section id="seance" class="panel seance" tabindex="-1" aria-labelledby="seance-title">
+      <section id="rewrite" class="act act-rewrite" aria-labelledby="rewrite-title">
+        <h2 id="rewrite-title">The rewrite</h2>
+        <p class="placeholder">Opening the capsule…</p>
+      </section>
+
+      <!-- tabindex="-1" so the hero's button can move focus here as well as scroll. -->
+      <section id="seance" class="act act-seance" tabindex="-1" aria-labelledby="seance-title">
         <h2 id="seance-title">The séance</h2>
-        <p class="placeholder">Waiting for the capsule.</p>
+        <p class="placeholder">Opening the capsule…</p>
       </section>
 
-      <section id="rulings" class="panel rulings" aria-labelledby="rulings-title">
-        <h2 id="rulings-title">The rulings</h2>
-        <p class="placeholder">Waiting for the capsule.</p>
+      <section id="rulings" class="act act-rulings" aria-labelledby="rulings-title">
+        <h2 id="rulings-title">Who is right?</h2>
+        <p class="placeholder">Opening the capsule…</p>
       </section>
 
-      <section id="try" class="try" aria-labelledby="try-title">
-        <!--
-          The page's only ornament, and the only moving thing: a candle, drawn
-          in CSS, lighting the section where the dead system answers. It is
-          decorative, so it is hidden from screen readers, and it is held still
-          when the reader asks for less motion (Requirement 4.2).
-        -->
-        <h2 id="try-title"><span class="candleflame" aria-hidden="true"></span>Try it yourself</h2>
-        <p class="provenance">
-          Ask the dead system anything it ever accepted. Every keystroke is answered by the spreadsheet's own formulas on
-          the left, and by the rewrite's code on the right.
-        </p>
-
-        <div class="stage">
-          <section id="dead" class="panel dead" aria-busy="true" aria-label="The dead system">
-            <p id="dead-status">Summoning the capsule…</p>
-          </section>
-
-          <aside id="rewrite" class="panel rewrite" aria-labelledby="rewrite-title">
-            <h2 id="rewrite-title">The rewrite</h2>
-            <p class="placeholder">Takes the stand once the capsule is open.</p>
-          </aside>
+      <section id="try" class="act act-sheet" aria-labelledby="try-title">
+        <div class="act-head">
+          <h2 id="try-title">Ask the spreadsheet yourself</h2>
+          <p class="standfirst">
+            This is the deleted workbook, recalculating. Change an order and column B answers with the spreadsheet's own
+            formulas; column C is the rewrite answering the same order.
+          </p>
+        </div>
+        <div id="dead" class="sheet-host" aria-busy="true" aria-label="The dead spreadsheet">
+          <p id="dead-status">Opening the capsule…</p>
         </div>
       </section>
     </main>
+
+    <footer class="colophon">
+      <p>
+        Séance is open source under GPL-3.0, built with Kiro for Kiroween 2026.
+        <a href="https://github.com/ramavats/seance">Read the code on GitHub</a>
+      </p>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

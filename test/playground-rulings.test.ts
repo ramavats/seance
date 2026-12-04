@@ -213,7 +213,7 @@ test("a rewrite that threw leaves only one honest ruling", () => {
   const thrown = { ...seance, threw: "Cannot read properties of null" } as CompareResult;
   const card = verdictCard(manifest, asVerdict(thrown))!;
   assert.equal(card.threw, "Cannot read properties of null");
-  // "The new one is right" is not offered: a crash is not an answer.
+  // "The rewrite is right" is not offered: a crash is not an answer.
   assert.deepEqual(decisionsFor(card), ["reproduce"]);
   assert.ok(earsRequirement(card, "reproduce").includes("rather than failing"));
 });

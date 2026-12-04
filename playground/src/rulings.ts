@@ -40,13 +40,13 @@ export type Decision = Exclude<QuirkRuling, "undecided">;
 
 /** The two buttons, in the words the page puts on them. */
 export const DECISION_LABELS: Record<Decision, string> = {
-  reproduce: "Keep the old behaviour",
-  fix: "The new one is right",
+  reproduce: "The spreadsheet was right",
+  fix: "The rewrite is right",
 };
 
 /** How a card names a ruling once it has been made. */
 export const DECISION_STATES: Record<Decision, string> = {
-  reproduce: "Ruled: reproduce the old behaviour",
+  reproduce: "Ruled: the spreadsheet was right, so the rewrite must match it",
   fix: "Ruled: the rewrite is right, the spreadsheet was wrong",
 };
 

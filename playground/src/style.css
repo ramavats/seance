@@ -1,88 +1,91 @@
 /*
  * The look of the page (Requirements 4.1, 4.2).
  *
- * Restraint is the brief. A business owner has to sign off that the new system
- * agrees with the old one, and a judge has to read this in January: the numbers
- * are the content, and the Halloween dressing is only allowed to point at them.
- * So the theme is one idea — dark paper, a ghostly purple accent, candle amber
- * reserved for the dead system's own values, and a serif reserved for the dead
- * system's voice. Ornament is the hero photograph, one CSS-drawn candle, and
- * nothing else; every figure on the page is set at full contrast in tabular
- * figures.
+ * One idea: the spreadsheet came back as a ghost of itself. The page is the
+ * night ground of the graveyard scene in the hero; the dead workbook appears
+ * as its own grid, row numbers, column letters and formula bar, lit by the
+ * same purple glow as the CRT in the scene. Candle amber is kept for the
+ * spreadsheet's own answers and nothing else, set in Fraunces at its softest
+ * (the SOFT axis rounds every serif, like the felt the scene is made of). The
+ * page's own voice is IBM Plex Sans; Plex Mono is used only for what is code:
+ * formulas and the inputs of generated orders.
  *
- * Nothing on this site is italic. The sub-line, the placeholders and the
- * tagline are all upright, because a slant is the first thing to go soft on a
- * dark screen.
+ * Boldness is spent in two places: the haunted cell, where −41 and −40 are set
+ * large under the formula that produced them, and the sheet. Everything else
+ * is plain text on the night ground, with no cards.
+ *
+ * Nothing on this site is italic, because a slant is the first thing to go
+ * soft on a dark screen.
  *
  * Two rules hold this file together:
  *
  * 1. Every colour is a custom property declared in `:root` and used nowhere
  *    else as a literal. `test/playground-contrast.test.ts` parses this block,
  *    computes the WCAG contrast ratio of each pair the page actually puts
- *    together, and fails the build if one drops below AA. The palette cannot
- *    drift dark without the test noticing. The hero is covered the same way:
- *    the veil over the photograph is built from these tokens and resolves to
- *    `--hero-floor` behind the headline, so the pair that is checked is the
- *    pair that applies.
+ *    together, and fails the build if one drops below AA. The hero is covered
+ *    the same way: the veil over the photograph is built from these tokens and
+ *    resolves to `--hero-floor` behind the headline.
  * 2. Everything that moves does so through `--motion`, which
  *    `prefers-reduced-motion: reduce` sets to zero in one place at the bottom.
  */
 
 :root {
-  /* Ground: page, panels, ruling cards, and the wells that controls sit in. */
-  --paper: #14111a;
-  --paper-raised: #1e1a26;
-  --paper-card: #241f2e;
-  --paper-sunken: #0f0d14;
+  /* Ground: the night, the sheet's cells, ruling cards, and input wells. */
+  --paper: #0f0b15;
+  --paper-raised: #19141f;
+  --paper-card: #221b2b;
+  --paper-sunken: #0c0a11;
 
-  /* Ink: the data, and the labels that caption it. */
-  --ink: #f2ede5;
-  --ink-dim: #b9b0a6;
+  /* Ink: the data, and the words that caption it. */
+  --ink: #f3eef8;
+  --ink-dim: #b9afc8;
 
-  /* Ghostlight: the accent. Page chrome, status, and the one call to action. */
-  --ghost: #a78bfa;
-  --ghost-bright: #c4b5fd;
-  --ghost-ink: #140f22;
-  --ghost-press: #241a3d;
+  /* Ghostlight: the accent, from the CRT in the scene. */
+  --ghost: #b49cff;
+  --ghost-bright: #cfc0ff;
+  --ghost-ink: #150e26;
+  --ghost-press: #2b2047;
 
-  /* Candlelight: kept for the dead system's own values and nothing else. */
-  --candle: #f4b264;
-  --candle-bright: #ffc781;
+  /* Candlelight: the dead spreadsheet's own answers and nothing else. */
+  --candle: #f6b968;
+  --candle-bright: #ffd394;
 
   /* Verdicts. Never the only carrier of meaning: the words say it too. */
-  --alarm: #ff9a86;
-  --agree: #8ed69b;
+  --alarm: #ff9e8a;
+  --agree: #95dca7;
 
-  /* Structure: hairlines for separation, a stronger edge for controls. */
-  --line: #352e42;
-  --line-strong: #7b7186;
+  /* Structure: grid lines, and a stronger edge for controls. */
+  --line: #2e2640;
+  --line-strong: #7f7393;
   --focus: #ffd79a;
 
-  /* Spill. Translucent, decorative, never behind a figure. */
-  --candle-halo: rgb(244 178 100 / 25%);
-  --ghost-glow: rgb(167 139 250 / 9%);
-  --ghost-halo: rgb(167 139 250 / 28%);
-  --ghost-edge: rgb(167 139 250 / 20%);
+  /* Spill. Translucent, decorative, never the ground a figure is read on. */
+  --candle-halo: rgb(246 185 104 / 22%);
+  --ghost-glow: rgb(180 156 255 / 10%);
+  --ghost-halo: rgb(180 156 255 / 30%);
+  --ghost-edge: rgb(180 156 255 / 34%);
+  --ghost-wash: rgb(180 156 255 / 7%);
+  --alarm-wash: rgb(255 158 138 / 10%);
 
   /*
    * The hero. `--hero-floor` is what the veil resolves to where the headline
    * sits, so it is the background the contrast test measures the hero against;
-   * the three veils are that same colour at the three opacities the gradient
+   * the three veils are that same colour at the opacities the gradient
    * passes through.
    */
-  --hero-floor: #0b0910;
-  --veil-solid: rgb(11 9 16 / 94%);
-  --veil-mid: rgb(11 9 16 / 74%);
-  --veil-soft: rgb(11 9 16 / 30%);
+  --hero-floor: #0f0b15;
+  --veil-solid: rgb(15 11 21 / 94%);
+  --veil-mid: rgb(15 11 21 / 70%);
+  --veil-soft: rgb(15 11 21 / 22%);
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* The page's whole motion budget. Zeroed under reduced motion. */
-  --motion: 140ms;
+  --motion: 160ms;
 
-  --measure: 68rem;
+  --measure: 72rem;
   --radius: 0.5rem;
 }
 
@@ -97,17 +100,12 @@ html {
 
 body {
   margin: 0;
-  padding: 0;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 1rem;
-  line-height: 1.55;
-  /* A pool of ghostlight under the hero, far too faint to sit behind a number.
-     It is a background-image on a solid background-color, so the contrast pairs
-     the test checks are the ones that actually apply. */
-  background-image: radial-gradient(70rem 26rem at 50% 0, var(--ghost-glow), transparent 70%);
-  background-repeat: no-repeat;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -115,6 +113,34 @@ h2,
 h3,
 h4 {
   text-wrap: balance;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ghost-bright);
+  text-underline-offset: 0.2em;
+}
+
+code {
+  font-family: var(--mono);
+}
+
+/* `hidden` always wins over a layout rule that sets display. */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* --- keyboard entry -------------------------------------------------------- */
@@ -140,16 +166,10 @@ h4 {
   transform: translateY(0);
 }
 
-/*
- * One focus ring for the whole page, declared once so no control can be added
- * without it. Two tones, so the ring reads against ghostlight and paper alike,
- * and `:focus-visible` rather than `:focus` so a mouse press does not leave a
- * ring behind.
- */
+/* One focus ring for the whole page, declared once so no control can be added
+   without it. */
 :focus-visible {
   outline: 2px solid var(--focus);
-  /* Offset, so the ring reads as a ring and not as a thicker border. Browsers
-     follow the element's own corner radius, so nothing is restyled here. */
   outline-offset: 2px;
 }
 
@@ -157,43 +177,72 @@ h4 {
   outline-color: var(--ink);
 }
 
+/* --- the call to action ---------------------------------------------------- */
+
+.summon {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ghost-ink);
+  background: var(--ghost);
+  border: 1px solid var(--ghost);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 0 1.75rem var(--ghost-halo);
+  transition:
+    background-color var(--motion) ease-out,
+    box-shadow var(--motion) ease-out;
+}
+
+.summon:hover {
+  background: var(--ghost-bright);
+  box-shadow: 0 0 2.5rem var(--ghost-halo);
+}
+
+.summon[aria-disabled="true"] {
+  cursor: progress;
+  background: var(--paper-card);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
 /* --- the hero -------------------------------------------------------------- */
 
 /*
- * Above the fold: the scene, the name, the sentence that states the problem,
- * and one button. `min(92vh, 48rem)` keeps the button on screen on a laptop
- * without turning a tall desktop monitor into empty ground.
+ * The scene, the name, the sentence that states the problem, and one button.
+ * The words sit low on the left, where the photograph is darkest, so the
+ * ghost, the CRT and the headstone keep the right-hand side to themselves.
  */
 .hero {
   position: relative;
   isolation: isolate;
-  min-height: min(92vh, 48rem);
+  min-height: min(100vh, 52rem);
   display: grid;
-  align-items: center;
-  padding: 5rem 1.5rem 6rem;
+  align-items: end;
+  padding: 6rem 1.5rem clamp(3.5rem, 9vh, 6rem);
   overflow: hidden;
   background-color: var(--hero-floor);
 }
 
 /*
- * The photograph and its veil, in one layer behind the words. Three
- * backgrounds, topmost first: the horizontal veil that darkens the half the
- * text sits on, the vertical fade that hands the page over to `--paper`, then
- * the scene itself.
+ * Three backgrounds, topmost first: the veil that darkens the half the words
+ * sit on, the fade that hands the page over to `--paper`, then the scene.
  */
 .hero-scene {
   position: absolute;
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(to right, var(--veil-solid) 0%, var(--veil-solid) 32%, var(--veil-mid) 58%, var(--veil-soft) 100%),
-    linear-gradient(to top, var(--paper) 0%, var(--veil-mid) 10%, var(--veil-soft) 26%, transparent 55%),
+    linear-gradient(to right, var(--veil-solid) 0%, var(--veil-solid) 22%, var(--veil-mid) 46%, var(--veil-soft) 72%, transparent 100%),
+    linear-gradient(to top, var(--paper) 0%, var(--paper) 4%, var(--veil-mid) 20%, transparent 48%),
     url("./assets/graveyard.webp");
   background-size: cover;
   background-position:
     center,
     center,
-    62% 45%;
+    70% 40%;
   background-repeat: no-repeat;
 }
 
@@ -205,159 +254,92 @@ h4 {
 
 .hero h1 {
   font-family: var(--serif);
-  font-size: clamp(3.5rem, 13vw, 8rem);
-  font-weight: 600;
-  line-height: 0.95;
-  margin: 0.75rem 0 0.75rem;
-  letter-spacing: -0.01em;
-  /* Legibility insurance over a photograph, not a glow effect. */
-  text-shadow: 0 0 2.5rem var(--veil-solid);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 560;
+  font-size: clamp(4.5rem, 15vw, 11rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  margin-left: -0.04em;
+  /* The ghostlight the CRT throws, and legibility over the photograph. */
+  text-shadow:
+    0 0 3rem var(--ghost-halo),
+    0 0 1rem var(--veil-solid);
 }
 
 .hero .tagline {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--ink);
-  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
-  line-height: 1.4;
+  margin-top: 1.5rem;
+  max-width: 31ch;
+  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  line-height: 1.35;
+  font-weight: 500;
   text-shadow: 0 0 1.5rem var(--veil-solid);
 }
 
-.summon-hero {
+.hero-action {
   margin-top: 2.25rem;
-  font-size: 1.1rem;
-  padding: 0.85rem 1.7rem;
-  box-shadow: 0 0 2.5rem var(--ghost-halo);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
 }
+
+.summon-hero {
+  font-size: 1.15rem;
+  padding: 0.95rem 1.9rem;
+  box-shadow: 0 0 3rem var(--ghost-halo);
+}
+
+.hero-note {
+  max-width: 30ch;
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* --- the acts -------------------------------------------------------------- */
 
 /*
- * The candle. Decorative and `aria-hidden`, so it carries no meaning that a
- * screen reader or a greyscale print would lose.
- */
-.candleflame {
-  display: block;
-  width: 0.75rem;
-  height: 1.5rem;
-  border-radius: 50% 50% 45% 45%;
-  background: linear-gradient(to top, var(--candle) 0%, var(--candle-bright) 55%, var(--ink) 100%);
-  box-shadow: 0 0 1.5rem 0.4rem var(--candle-halo);
-  animation: flicker 4.5s ease-in-out infinite;
-  transform-origin: bottom center;
-}
-
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  45% {
-    opacity: 0.86;
-    transform: scaleY(0.94);
-  }
-  70% {
-    opacity: 0.95;
-    transform: scaleY(1.03);
-  }
-}
-
-/* --- layout ---------------------------------------------------------------- */
-
-/*
- * Reading order: the séance's result, the rulings it opens, then the live form.
- * The form is the last thing because it is the thing that needs explaining;
- * the disagreement explains itself.
+ * The four acts are plain text on the night ground, divided by space rather
+ * than boxed. Only the haunted cell and the sheet are framed, because they are
+ * the two things on the page that are the spreadsheet itself.
  */
 main {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: 3rem 1.5rem 4rem;
+  padding: 4.5rem 1.5rem 5rem;
   display: grid;
-  gap: 1.5rem;
+  gap: clamp(4.5rem, 10vw, 7.5rem);
 }
 
-.try h2 {
-  font-family: var(--serif);
-  font-size: 1.6rem;
-  font-weight: 600;
-  margin: 1rem 0 0.3rem;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-/*
- * Left, the dead system; right, the rewrite. `auto-fit` with a 22rem floor
- * means the two columns fall into one on a narrow screen without a second
- * breakpoint, and they stay readable across.
- */
-.stage {
+.act {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  align-items: start;
+  gap: 1.75rem;
+  /* Lands below the top edge when the hero's button scrolls here. */
+  scroll-margin-top: 1.5rem;
 }
 
-.panel {
-  background: var(--paper-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.35rem 1.5rem 1.6rem;
-  /* The glow edge: ghostlight leaking out from under the card. Translucent and
-     decorative, and no figure ever sits on it. */
-  box-shadow: 0 0 2rem var(--ghost-glow);
+.act:focus-visible {
+  outline-offset: 1rem;
 }
 
-/*
- * The lit column is the one giving evidence. The rewrite is not lit yet.
- *
- * Scoped to `.panel`, because `dead` and `rewrite` also name a side on the
- * reveal and on a ruling card's two answers: unscoped, these borders drew a
- * stray rule above every one of them.
- */
-.panel.dead {
-  border-top: 2px solid var(--candle);
+.act-head {
+  display: grid;
+  gap: 0.75rem;
 }
 
-.panel.rewrite {
-  border-top: 2px solid var(--line-strong);
-}
-
-.panel.seance {
-  border-top: 2px solid var(--ghost);
-}
-
-.panel h2 {
+.act h2 {
   font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 600;
-  margin: 0 0 0.3rem;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 560;
+  font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
 
-/* A section caption: small, spaced, and ruled off from what is above it. */
-.answers-panel h3,
-.unit-tests h3,
-.shrink-section h3,
-.verdict-section h3 {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+.standfirst {
+  max-width: 62ch;
   color: var(--ink-dim);
-  margin: 1.6rem 0 0.8rem;
-  border-top: 1px solid var(--line);
-  padding-top: 1rem;
-}
-
-.answers-panel h3 {
-  margin-top: 0;
-}
-
-.provenance {
-  margin: 0 0 1.35rem;
-  color: var(--ink-dim);
-  font-size: 0.92rem;
-  max-width: 46rem;
+  font-size: 1.1rem;
 }
 
 .placeholder {
@@ -368,26 +350,699 @@ main {
   color: var(--alarm);
 }
 
-/* A cell address, shown so an answer can be traced to the sheet it came from. */
-.cell {
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* --- act one: the rewrite and its tests ------------------------------------ */
+
+.act-rewrite {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem 4rem;
+}
+
+.unit-tests {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.6rem;
+}
+
+.test-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.test {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.15rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.verdict {
+  grid-row: span 2;
+  font-weight: 600;
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+
+.test.pass .verdict {
+  color: var(--agree);
+}
+
+.test.fail .verdict {
+  color: var(--alarm);
+}
+
+.test-name {
+  font-weight: 500;
+}
+
+.test-inputs {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ink-dim);
-  margin-left: 0.5rem;
+  overflow-wrap: anywhere;
 }
 
-.field .cell {
-  margin-left: 0;
+.test-summary {
+  color: var(--ink-dim);
 }
 
-/* --- results appearing ----------------------------------------------------- */
+/* --- act two: the séance --------------------------------------------------- */
+
+.seance-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.seance-status {
+  max-width: 60ch;
+  color: var(--ink-dim);
+}
+
+.seance-status.diverged {
+  color: var(--alarm);
+}
+
+.seance-status.agreed {
+  color: var(--agree);
+}
 
 /*
- * A result that was not there a moment ago gets one short fade, so the eye is
- * told where to look. Only `animation` is used and the resting state is never
- * `opacity: 0`, so holding the animation still under reduced motion leaves the
- * content visible rather than hiding it.
+ * The haunted cell. A pane of the CRT in the scene: a faint ghost of the
+ * spreadsheet's own grid behind it, lit purple at the edge. The grid lines are
+ * far too faint to sit behind a figure; the ground a figure is read on is
+ * `--paper-raised`.
  */
+.haunt {
+  position: relative;
+  border: 1px solid var(--ghost-edge);
+  border-radius: 1rem;
+  background-color: var(--paper-raised);
+  background-image:
+    linear-gradient(var(--ghost-wash) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ghost-wash) 1px, transparent 1px);
+  background-size: 7.5rem 2.25rem;
+  box-shadow:
+    0 0 4rem var(--ghost-glow),
+    inset 0 0 3rem var(--ghost-glow);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  display: grid;
+  gap: 1.75rem;
+  min-height: 15rem;
+  align-content: center;
+}
+
+.haunt.diverged {
+  box-shadow:
+    0 0 5rem var(--ghost-halo),
+    inset 0 0 3rem var(--ghost-glow);
+}
+
+.ticker {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.ticker-figure {
+  font-family: var(--serif);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 500;
+  font-size: clamp(4rem, 10vw, 6.5rem);
+  line-height: 1;
+  color: var(--ghost);
+  font-variant-numeric: tabular-nums;
+}
+
+.haunt.idle .ticker-figure {
+  color: var(--ink-dim);
+}
+
+.ticker-label {
+  color: var(--ink-dim);
+}
+
+/* The formula bar: in the haunted cell and above the sheet alike. */
+.formula-bar {
+  display: flex;
+  align-items: stretch;
+  min-height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--paper-sunken);
+  font-size: 0.95rem;
+  overflow: hidden;
+}
+
+.name-box {
+  flex: none;
+  min-width: 4.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0 0.75rem;
+  border-right: 1px solid var(--line);
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.fx {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0 0.75rem;
+  border-right: 1px solid var(--line);
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
+.formula {
+  flex: 1;
+  align-self: center;
+  padding: 0.4rem 0.85rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.formula-name {
+  flex: none;
+  align-self: center;
+  padding: 0 0.85rem;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.reveal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 1rem clamp(2.5rem, 8vw, 6rem);
+  align-items: end;
+}
+
+.reveal-side {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.reveal-who {
+  color: var(--ink-dim);
+  font-size: 1.05rem;
+}
+
+.reveal-figure {
+  font-family: var(--serif);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-size: clamp(5rem, 17vw, 10.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.reveal-side.dead .reveal-figure {
+  color: var(--candle);
+  font-weight: 650;
+  text-shadow: 0 0 3rem var(--candle-halo);
+}
+
+.reveal-side.rewrite .reveal-figure {
+  color: var(--ink);
+  font-weight: 350;
+}
+
+.reveal-why {
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  max-width: 50ch;
+}
+
+.verdict-section {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.smallest-order {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.smallest-order h3 {
+  color: var(--ink-dim);
+  font-weight: 500;
+}
+
+.order-pairs {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.75rem;
+}
+
+.order-pairs .pair {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.order-pairs dt {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.order-pairs dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The evidence: closed by default, there for anyone who wants to check. */
+.evidence {
+  border-top: 1px solid var(--line);
+}
+
+.evidence:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.evidence summary {
+  cursor: pointer;
+  padding: 0.95rem 0;
+  font-weight: 500;
+  color: var(--ghost-bright);
+}
+
+.evidence-body {
+  padding: 0.25rem 0 1.5rem;
+  overflow-x: auto;
+}
+
+.side-by-side {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-by-side th,
+.side-by-side td {
+  text-align: left;
+  padding: 0.55rem 1rem 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.side-by-side thead th {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.side-by-side .cell {
+  font-family: var(--mono);
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  width: 4rem;
+}
+
+.side-by-side td.dead {
+  color: var(--candle);
+}
+
+.side-by-side tr.disagrees td.rewrite {
+  color: var(--alarm);
+}
+
+.disagrees-mark {
+  margin-left: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--alarm);
+}
+
+.shrink-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.shrink-log li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+}
+
+.shrink-label {
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.shrink-inputs {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* --- act three: who is right ----------------------------------------------- */
+
+.ruling-tally {
+  color: var(--ink-dim);
+}
+
+.ruling-tally.undecided {
+  color: var(--ghost);
+}
+
+.ruling-tally.settled {
+  color: var(--agree);
+}
+
+.ruling-cards {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/*
+ * A ruling card is a question waiting for a signature: the one boxed thing in
+ * this act, with its edge lit while it is still undecided.
+ */
+.ruling-card {
+  max-width: 52rem;
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ghost);
+  border-radius: var(--radius);
+}
+
+.ruling-card.ruled {
+  border-left-color: var(--line-strong);
+}
+
+.ruling-card h3 {
+  font-family: var(--serif);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 560;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.ruling-state {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.ruling-state.undecided {
+  color: var(--ghost);
+}
+
+.ruling-state.ruled {
+  color: var(--ink-dim);
+}
+
+.situation {
+  max-width: 62ch;
+}
+
+.two-answers {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: min(100%, 34rem);
+}
+
+.two-answers th,
+.two-answers td {
+  text-align: left;
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.two-answers thead th {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.two-answers td {
+  font-size: 1.25rem;
+}
+
+.two-answers td.dead {
+  color: var(--candle);
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.two-answers .cell {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.question {
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.ruling-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.rule {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0.65rem 1.15rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion) ease-out,
+    background-color var(--motion) ease-out;
+}
+
+.rule:hover {
+  border-color: var(--ghost);
+}
+
+.rule[aria-pressed="true"] {
+  background: var(--ghost-press);
+  border-color: var(--ghost);
+  color: var(--ghost);
+}
+
+.ears {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.ears h4 {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+
+.ears-text {
+  font-size: 1.1rem;
+  max-width: 64ch;
+}
+
+.hint {
+  color: var(--ink-dim);
+  font-size: 0.92rem;
+}
+
+/* --- act four: the sheet --------------------------------------------------- */
+
+.sheet-host {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The workbook on the CRT: the same lit edge as the haunted cell. */
+.sheet-frame {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ghost-edge);
+  border-radius: 1rem;
+  background: var(--paper-raised);
+  box-shadow: 0 0 4rem var(--ghost-glow);
+}
+
+.sheet-scroll {
+  overflow-x: auto;
+}
+
+.sheet {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98rem;
+}
+
+.sheet th,
+.sheet td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.75rem;
+  height: 2.6rem;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.sheet thead th,
+.sheet .corner,
+.sheet .rownum {
+  background: var(--paper-card);
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.sheet thead th {
+  text-align: right;
+}
+
+.sheet thead th.col-a {
+  text-align: left;
+}
+
+.col-letter {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.col-name {
+  margin-left: 0.6rem;
+}
+
+.sheet .corner {
+  width: 3rem;
+}
+
+.sheet .rownum {
+  width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet tbody th {
+  width: 40%;
+}
+
+.sheet .cell-title {
+  font-weight: 600;
+}
+
+.sheet .row-text td {
+  color: var(--ink-dim);
+}
+
+.sheet .cell-input,
+.sheet .cell-dead,
+.sheet .cell-rewrite {
+  text-align: right;
+  width: 25%;
+}
+
+/* The inputs look like cells you can type into, not like a form. */
+.sheet input,
+.sheet select {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  width: 100%;
+  max-width: 11rem;
+  text-align: right;
+  color-scheme: dark;
+}
+
+.sheet select {
+  text-align: left;
+}
+
+.sheet .cell-dead {
+  font-family: var(--serif);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-weight: 600;
+  font-size: 1.08rem;
+  color: var(--candle);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sheet .cell-rewrite.disagrees {
+  color: var(--alarm);
+  background: var(--alarm-wash);
+}
+
+.sheet .row-output {
+  cursor: default;
+}
+
+.sheet .row-output:hover th,
+.sheet .row-output:focus-visible th {
+  background: var(--ghost-wash);
+}
+
+.sheet .row-output:focus-visible {
+  outline-offset: -2px;
+}
+
+.latency {
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+}
+
+.latency.over-budget {
+  color: var(--alarm);
+}
+
+/* --- the colophon ---------------------------------------------------------- */
+
+.colophon {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+}
+
+.colophon a {
+  margin-left: 0.4rem;
+}
+
+/* --- arrival --------------------------------------------------------------- */
+
+/*
+ * A result that was not there a moment ago fades in once. Its resting state is
+ * fully visible, so holding the animation still leaves it on screen.
+ */
+.appear {
+  animation: appear calc(var(--motion) * 3) ease-out both;
+}
+
 @keyframes appear {
   from {
     opacity: 0;
@@ -399,636 +1054,68 @@ main {
   }
 }
 
-.appear {
-  animation: appear calc(var(--motion) * 3) ease-out both;
-}
-
-/* --- the form -------------------------------------------------------------- */
-
-.inputs {
-  display: grid;
-  gap: 1rem;
-  margin: 0 0 1.6rem;
-}
-
-.field {
-  display: grid;
-  grid-template-columns: 1fr minmax(8rem, 10rem) auto;
-  gap: 0.4rem 0.75rem;
-  align-items: center;
-}
-
-.field label {
-  font-weight: 600;
-}
-
-.field .hint {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-}
-
-input,
-select {
-  background: var(--paper-sunken);
-  color: var(--ink);
-  /* A control's edge is a UI component: it carries 3:1 against the well it
-     sits in, not the hairline used for decorative rules. */
-  border: 1px solid var(--line-strong);
-  border-radius: 0.25rem;
-  padding: 0.45rem 0.5rem;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  width: 100%;
-  transition: border-color var(--motion) ease-out;
-}
-
-input:hover,
-select:hover {
-  border-color: var(--ghost);
-}
-
-input[type="checkbox"] {
-  width: auto;
-  min-width: 1.15rem;
-  min-height: 1.15rem;
-  accent-color: var(--ghost);
-}
-
-/* --- the answers ----------------------------------------------------------- */
-
-.answers {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.4rem 1rem;
-  margin: 0;
-  align-items: baseline;
-}
-
-.answers dt {
-  color: var(--ink-dim);
-}
-
-.answers dd.answer {
-  margin: 0;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-size: 1.05rem;
-  color: var(--candle);
-}
-
-/* The dead system speaks in the serif. The rewrite does not. */
-.dead .answers dd.answer {
-  font-family: var(--serif);
-}
-
-.rewrite .answers dd.answer {
-  color: var(--ink);
-}
-
-.answers dd.answer.disagrees,
-.answers dt.disagrees,
-.side-by-side tr.disagrees td:last-child {
-  color: var(--alarm);
-}
-
-.latency {
-  margin: 1.1rem 0 0;
-  font-size: 0.82rem;
-  color: var(--ink-dim);
-  font-family: var(--mono);
-}
-
-.latency.over-budget {
-  color: var(--alarm);
-}
-
-/* --- the rewrite's unit tests ---------------------------------------------- */
-
-.test-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.8rem;
-}
-
-.test-list .test {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.6rem;
-}
-
-.verdict {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.test.pass .verdict {
-  color: var(--agree);
-}
-
-.test.fail .verdict {
-  color: var(--alarm);
-}
-
-.test-list .hint {
-  grid-column: 2;
-  margin: 0;
-  color: var(--ink-dim);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-}
-
-.test-summary {
-  margin: 1rem 0 0;
-  color: var(--ink-dim);
-  font-size: 0.88rem;
-}
-
-/* --- the séance ------------------------------------------------------------ */
-
-button.summon {
-  font: inherit;
-  font-weight: 600;
-  color: var(--ghost-ink);
-  background: var(--ghost);
-  border: 1px solid var(--ghost);
-  border-radius: 0.3rem;
-  padding: 0.6rem 1.15rem;
-  cursor: pointer;
-  transition:
-    background-color var(--motion) ease-out,
-    border-color var(--motion) ease-out;
-}
-
-button.summon:hover:not([aria-disabled="true"]) {
-  background: var(--ghost-bright);
-  border-color: var(--ghost-bright);
-}
-
-/*
- * Running. Styled from `aria-disabled`, not `:disabled`, because the button
- * stays focusable while the séance is held: a real `disabled` would take focus
- * off it mid-run and leave a keyboard user nowhere.
- */
-button.summon[aria-disabled="true"] {
-  background: transparent;
-  color: var(--ink-dim);
-  border-color: var(--line-strong);
-  cursor: progress;
-  box-shadow: none;
-}
-
-.seance-status {
-  margin: 1.1rem 0 0;
-  max-width: 52rem;
-}
-
-.seance-status.diverged {
-  color: var(--alarm);
-}
-
-.seance-status.agreed {
-  color: var(--agree);
-}
-
-.counters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 2.25rem;
-  margin: 0.9rem 0 0;
-}
-
-.counters dt {
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-dim);
-}
-
-.counters dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 1.4rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ghost);
-}
-
-.counters dd.steady {
-  color: var(--ink-dim);
-}
-
-.shrink-log {
-  margin: 0;
-  padding-left: 1.4rem;
-  display: grid;
-  gap: 0.3rem;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  /* The log is read down the column: each step's figures line up with the last. */
-  font-variant-numeric: tabular-nums;
-}
-
-.shrink-label {
-  color: var(--ink-dim);
-  margin-right: 0.75rem;
-}
-
-/* --- the reveal ------------------------------------------------------------ */
-
-/*
- * The climax, and the reason the page exists: two numbers that should have been
- * the same one. Set large, because the whole argument of the project is legible
- * in the gap between them, and followed by one plain line of why.
- *
- * The table underneath is not replaced by this. Seven outputs agreeing is what
- * makes the eighth worth reading, so the reveal names the disagreement and the
- * table still shows all of it.
- */
-.reveal {
-  margin: 1.6rem 0 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.reveal-side {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  margin: 0;
-}
-
-.reveal-who {
-  color: var(--ink-dim);
-  font-size: 1rem;
-}
-
-.reveal-figure {
-  font-size: clamp(2.75rem, 10vw, 4.5rem);
-  line-height: 1.05;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.reveal-side.dead .reveal-figure {
-  font-family: var(--serif);
-  color: var(--candle);
-}
-
-.reveal-side.rewrite .reveal-figure {
-  color: var(--ink);
-}
-
-.reveal-why {
-  margin: 1rem 0 0;
-  max-width: 46rem;
-  color: var(--ink-dim);
-  font-size: 1rem;
-}
-
-/* --- the counterexample and the table -------------------------------------- */
-
-.counterexample {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.9rem 1.5rem;
-  margin: 0;
-}
-
-/* One label above its value. The pairs are wrapped in a div so each stays
-   together when the grid wraps. */
-.counterexample .pair {
-  display: grid;
-  gap: 0.1rem;
-}
-
-.counterexample dt {
-  color: var(--ink-dim);
-  font-size: 0.82rem;
-}
-
-.counterexample dd {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.side-by-side {
-  width: 100%;
-  margin: 1.35rem 0 0;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.side-by-side caption {
-  text-align: left;
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-  padding-bottom: 0.5rem;
-}
-
-.side-by-side th,
-.side-by-side td {
-  text-align: right;
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.side-by-side thead th {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-dim);
-  font-weight: 700;
-}
-
-.side-by-side tbody th[scope="row"] {
-  text-align: left;
-  font-weight: 400;
-  color: var(--ink-dim);
-}
-
-.side-by-side tbody td:nth-child(2) {
-  font-family: var(--serif);
-  color: var(--candle);
-}
-
-.disagrees-mark {
-  margin-left: 0.6rem;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--alarm);
-}
-
-/* --- the ruling cards ------------------------------------------------------ */
-
-.ruling-tally {
-  margin: 0 0 1.35rem;
-  font-size: 0.92rem;
-}
-
-/* An open question is lit. A settled one steps back. */
-.ruling-tally.undecided {
-  color: var(--ghost);
-}
-
-.ruling-tally.settled {
-  color: var(--ink-dim);
-}
-
-.ruling-cards {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
-  align-items: start;
-}
-
-.ruling-card {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ghost);
-  border-radius: 0.4rem;
-  padding: 1.1rem 1.25rem 1.3rem;
-  background: var(--paper-card);
-  box-shadow: 0 0 1.5rem var(--ghost-glow);
-  transition: border-color var(--motion) ease-out;
-}
-
-.ruling-card.ruled {
-  border-left-color: var(--line-strong);
-  box-shadow: none;
-}
-
-.ruling-card h3 {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.95rem;
-}
-
-.ruling-state {
-  margin: 0.25rem 0 0.95rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.ruling-state.undecided {
-  color: var(--ghost);
-}
-
-.ruling-state.ruled {
-  color: var(--ink-dim);
-}
-
-.ruling-card .situation {
-  margin: 0 0 0.95rem;
-  font-family: var(--serif);
-  font-size: 1.05rem;
-}
-
-.two-answers {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.35rem 1rem;
-  margin: 0 0 0.95rem;
-  align-items: center;
-}
-
-.two-answers dt {
-  color: var(--ink-dim);
-  font-size: 0.88rem;
-}
-
-.two-answers dd.answer {
-  margin: 0;
-  /* The bar sits beside its own value rather than above or across the card. */
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  font-variant-numeric: tabular-nums;
-  font-size: 1.05rem;
-}
-
-.two-answers dd.answer.dead {
-  font-family: var(--serif);
-  color: var(--candle);
-}
-
-.two-answers dd.answer.rewrite {
-  color: var(--ink);
-}
-
-/* The figures are read down the column, so they hold a column: without this
-   the two bars sit at slightly different offsets and the pair stops being
-   comparable at a glance. */
-.two-answers .figure {
-  min-width: 4.75rem;
-  text-align: right;
-}
-
-/*
- * The magnitude of one answer, drawn to the larger of the two so the pair can
- * be compared at a glance. Fixed at 5rem: it is a cue next to a number, not a
- * chart, and it must not push the figure off the edge of the card. Decorative
- * and `aria-hidden`, because the number beside it says the same thing.
- */
-.bar {
-  flex: 0 0 5rem;
-  width: 5rem;
-  height: 0.4rem;
-  border-radius: 0.2rem;
-  background: var(--paper-sunken);
-  overflow: hidden;
-}
-
-.bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 0.2rem;
-  background: var(--line-strong);
-}
-
-.answer.dead .bar-fill {
-  background: var(--candle);
-}
-
-.ruling-card .question {
-  margin: 0 0 0.8rem;
-  font-weight: 600;
-}
-
-.ruling-card .hint {
-  margin: 0 0 0.8rem;
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-}
-
-.ruling-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-button.rule {
-  font: inherit;
-  font-size: 0.92rem;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.3rem;
-  padding: 0.5rem 0.9rem;
-  cursor: pointer;
-  transition:
-    border-color var(--motion) ease-out,
-    background-color var(--motion) ease-out;
-}
-
-button.rule:hover {
-  border-color: var(--ghost);
-}
-
-/*
- * The chosen ruling. Marked by its border, its background and its colour, on
- * top of the `aria-pressed` state the markup carries, so which way a card was
- * ruled is not a hue a colour-blind reader has to pick out.
- */
-button.rule[aria-pressed="true"] {
-  border-color: var(--ghost);
-  color: var(--ghost);
-  background: var(--ghost-press);
-  font-weight: 600;
-}
-
-.ears {
-  margin-top: 1.15rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.95rem;
-}
-
-.ears h4 {
-  margin: 0 0 0.5rem;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-dim);
-  font-weight: 700;
-}
-
-.ears-text {
-  margin: 0 0 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  line-height: 1.65;
-  color: var(--ink);
-}
-
 /* --- narrow screens -------------------------------------------------------- */
 
-@media (max-width: 34rem) {
-  main {
-    padding: 2rem 1rem 3rem;
+@media (max-width: 52rem) {
+  .act-rewrite {
+    grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 40rem) {
   .hero {
-    min-height: min(88vh, 40rem);
-    padding: 4rem 1rem 4.5rem;
+    min-height: min(92vh, 44rem);
   }
 
-  /* Portrait crops the photograph to its width, so the scene is pulled back
-     towards the monitor rather than left showing empty ground. */
   .hero-scene {
     background-image:
-      linear-gradient(to bottom, var(--veil-solid) 0%, var(--veil-solid) 46%, var(--veil-mid) 68%, var(--veil-soft) 100%),
-      linear-gradient(to top, var(--paper) 0%, var(--veil-soft) 14%, transparent 40%),
+      linear-gradient(to top, var(--veil-solid) 0%, var(--veil-solid) 38%, var(--veil-mid) 62%, var(--veil-soft) 100%),
       url("./assets/graveyard.webp");
     background-position:
       center,
-      center,
-      70% 40%;
+      78% 30%;
   }
 
-  /* Stacked, so a label and its control each get the full width. */
-  .field {
-    grid-template-columns: 1fr auto;
-  }
-
-  .field label {
-    grid-column: 1 / -1;
-  }
-
-  .ruling-cards {
+  .reveal {
     grid-template-columns: 1fr;
   }
 
-  /* On a phone the bar would crowd the figure out of the card. */
-  .bar {
+  .formula-name {
     display: none;
+  }
+
+  .shrink-log li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .sheet {
+    min-width: 31rem;
+    font-size: 0.92rem;
+  }
+
+  .sheet th,
+  .sheet td {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .sheet .rownum,
+  .sheet .corner {
+    width: 2.25rem;
+  }
+
+  .sheet input,
+  .sheet select {
+    max-width: 8rem;
   }
 }
 
 /* --- reduced motion -------------------------------------------------------- */
 
-/*
- * One switch for the page (Requirement 4.2). Every transition is timed by
- * `--motion`, so zeroing it here stops all of them; the candle and the
- * results' fade-in are held still rather than merely slowed, and the hero's
- * button jumps to the result instead of scrolling to it.
- */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0ms;
   }
-
   *,
   *::before,
   *::after {

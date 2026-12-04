@@ -144,7 +144,7 @@ test("reduced motion stops everything that moves", () => {
   const block = body.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/);
   assert.ok(block, "expected a prefers-reduced-motion: reduce block");
   const rules = block[1];
-  assert.match(rules, /animation:\s*none\s*!important/, "the candle must be held still, not slowed");
+  assert.match(rules, /animation:\s*none\s*!important/, "animations must be held still, not slowed");
   // The hero's button scrolls to the result, so the smooth scroll is part of
   // the page's motion and has to be switched off with the rest of it.
   assert.match(body, /\bhtml\s*\{[^}]*scroll-behavior:\s*smooth/);
@@ -171,8 +171,8 @@ test("the page's own markup is reachable by keyboard", () => {
     const panel = html.indexOf(`id="${id}"`);
     assert.ok(panel > html.indexOf("<main id=\"main\">") && panel < html.indexOf("</main>"), `#${id} is outside <main>`);
   }
-  // The candle means nothing, so it says nothing.
-  assert.match(html, /<span class="candleflame" aria-hidden="true">/);
+  // The scene means nothing to a screen reader, so it says nothing.
+  assert.match(html, /<div class="hero-scene" aria-hidden="true">/);
   assert.match(html, /<html lang="en">/);
 });
 
@@ -237,7 +237,8 @@ test("the dead system keeps its own voice, and the data keeps tabular figures", 
   const body = stripComments(css);
   // Requirement 4.1: the serif is the dead system's voice, not the page's font.
   assert.doesNotMatch(body, /\bbody\s*\{[^}]*font-family:\s*var\(--serif\)/);
-  assert.match(body, /\.dead \.answers dd\.answer\s*\{[^}]*font-family:\s*var\(--serif\)/);
+  // In the sheet, column B is the spreadsheet answering: its cells are in the serif.
+  assert.match(body, /\.sheet \.cell-dead\s*\{[^}]*font-family:\s*var\(--serif\)/);
   // Figures that are read across columns have to line up digit for digit.
   const tabular = [...body.matchAll(/font-variant-numeric:\s*tabular-nums/g)];
   assert.ok(tabular.length >= 6, `expected tabular figures wherever numbers are shown, found ${tabular.length}`);
