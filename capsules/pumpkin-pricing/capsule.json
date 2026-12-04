@@ -1,0 +1,28 @@
+{
+  "id": "pumpkin-pricing",
+  "title": "Pumpkin Patch Wholesale: order pricing",
+  "description": "The spreadsheet that priced every wholesale order from 2019 to 2024. Deleted when the company moved to a web shop. Nobody wrote down its rules.",
+  "diedOn": "2024-11-01",
+  "kind": "spreadsheet",
+  "workbook": "workbook.xlsx",
+  "sheet": "Pricing",
+  "inputs": [
+    { "name": "quantity", "cell": "B2", "type": "integer", "min": 1, "max": 5000, "description": "Pumpkins ordered" },
+    { "name": "unitPrice", "cell": "B3", "type": "number", "min": 0.5, "max": 40, "decimals": 2, "description": "Price per pumpkin" },
+    { "name": "tier", "cell": "B4", "type": "text", "options": ["gold", "silver"], "allowBlank": true, "description": "Customer tier; blank for walk-in customers" },
+    { "name": "orderDate", "cell": "B5", "type": "date", "minDate": "2019-01-01", "maxDate": "2024-10-31", "description": "Date the order was placed" },
+    { "name": "returnedUnits", "cell": "B6", "type": "integer", "min": 0, "max": 50, "description": "Pumpkins returned damaged" }
+  ],
+  "outputs": [
+    { "name": "subtotal", "cell": "B9", "type": "number" },
+    { "name": "tierDiscountRate", "cell": "B10", "type": "number" },
+    { "name": "volumeDiscountRate", "cell": "B11", "type": "number" },
+    { "name": "discountAmount", "cell": "B12", "type": "number" },
+    { "name": "damageCredit", "cell": "B13", "type": "number" },
+    { "name": "orderTotal", "cell": "B14", "type": "number" },
+    { "name": "paymentDue", "cell": "B15", "type": "date" },
+    { "name": "freeShipping", "cell": "B16", "type": "boolean" }
+  ],
+  "engine": { "leapYear1900": true },
+  "quirks": []
+}
