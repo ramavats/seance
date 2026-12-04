@@ -2,7 +2,7 @@
 
 The playground is a static site: no backend, no environment variables, no API key, no LLM. The build in `playground/dist` is the whole thing, and the capsule ships inside it as a static asset.
 
-Nothing here has been published yet. The workflow at [`.github/workflows/deploy-playground.yml`](../.github/workflows/deploy-playground.yml) is committed but has never run, because the repository has no GitHub remote. The steps below are the deploy, and they take a few minutes.
+**Live at <https://ramavats.github.io/seance/>.** The workflow at [`.github/workflows/deploy-playground.yml`](../.github/workflows/deploy-playground.yml) republishes it on every push to `master`, and refuses to publish if the typecheck or the test suite fails. The steps below are kept as the record of how it was set up, and for standing it up under a different account.
 
 ## Publish to GitHub Pages
 

@@ -44,8 +44,7 @@ Node 20+. The core path calls no LLM and no network service, so the results are 
 
 ## Playground
 
-**Live site: _not deployed yet._**
-<!-- DEPLOY: paste the live playground URL here -->
+**Live site: [ramavats.github.io/seance](https://ramavats.github.io/seance/)**
 
 A single page where the dead spreadsheet answers for itself. Type an order and it replies on the keystroke; beside it, the naive rewrite answers the same order and passes its two hand-picked unit tests. Press **Hold the séance** and the differential test runs in the page at seed 42: the order count climbs, the divergence lands at order 14, the input shrinks five times, and both systems' answers sit side by side (`damageCredit` -41 against -40). Each disagreement becomes a ruling card, and ruling on it prints the spec requirement in EARS form.
 
@@ -60,7 +59,7 @@ npm run dev            # http://localhost:5173
 
 `predev` copies `capsules/` into `playground/public/`, which is generated and gitignored — `capsules/` is the source of truth. `npm run build` does the same copy and emits the static site to `playground/dist`.
 
-To publish it, see [`docs/DEPLOY.md`](docs/DEPLOY.md): push, switch GitHub Pages on, and paste the URL into the marked line above.
+It is published from `master` by [`.github/workflows/deploy-playground.yml`](.github/workflows/deploy-playground.yml), which runs the typecheck and the full test suite before it publishes. See [`docs/DEPLOY.md`](docs/DEPLOY.md) to stand it up somewhere else.
 
 ## Status
 

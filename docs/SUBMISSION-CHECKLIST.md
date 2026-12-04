@@ -10,7 +10,7 @@
 - [ ] seance-mcp tasks 1–4
 - [ ] differential-testing tasks 1–4
 - [ ] playground tasks 1–3, then deploy (task 5)
-  - Deploy is prepared but deliberately NOT done: follow [`DEPLOY.md`](DEPLOY.md) (push, Settings → Pages → Source: GitHub Actions, then paste the URL into the marked line in README.md)
+  - Deployed and live at <https://ramavats.github.io/seance/>; the workflow republishes on every push to `master`. Outstanding by hand: paste the URL into the Devpost draft ("Try it out").
 - [ ] Rehearse: Kiro rebuilds pumpkin pricing while consulting the capsule (seance-mcp task 6)
 
 ## 9:00–12:00 PT
