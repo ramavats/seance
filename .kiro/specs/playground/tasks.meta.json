@@ -1,0 +1,90 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Vite skeleton that loads the capsule in the browser and shows a live form": [
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366675951
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366688167
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796367929737
+      }
+    ],
+    "2. Unit-test panel and the \"Hold the séance\" run in a Web Worker": [
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366675993
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796367936605
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796368877881
+      }
+    ],
+    "3. Ruling cards and their EARS output": [
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366676019
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796368883307
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796369592926
+      }
+    ],
+    "4. Visual pass (use the frontend-design guidance), plus checks for contrast, keyboard use and reduced motion": [
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366676062
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796369597605
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796370184334
+      }
+    ],
+    "5. Deploy, then put the URL in README.md and the Devpost draft": [
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796366676118
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796370353150
+      },
+      {
+        "executionId": "a9dae197-188f-452f-9ec1-c115a68972ae",
+        "chatSessionId": "sess_b7e014bd-f8d7-4fff-9d19-04fe2c7d2928",
+        "timestamp": 1796370605543
+      }
+    ]
+  }
+}

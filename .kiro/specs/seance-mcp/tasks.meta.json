@@ -1,0 +1,85 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Server skeleton with list_capsules and describe_capsule; enable it in .kiro/settings/mcp.json": [
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361227839
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361249056
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361494185
+      }
+    ],
+    "2. ask_the_dead with validation of input names": [
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361233117
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361499091
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361749395
+      }
+    ],
+    "4. explain_divergence showing the formula and the values it uses": [
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361238470
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361764590
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796362093091
+      }
+    ],
+    "5. record_quirk (append only)": [
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796361243206
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796362097363
+      },
+      {
+        "executionId": "d2738629-7627-4515-95cc-389072404dd3",
+        "chatSessionId": "sess_0f3ba1a9-3cf5-4343-bf98-e021613e8d3a",
+        "timestamp": 1796362557994
+      }
+    ],
+    "3. compare (depends on differential-testing task 2)": [
+      {
+        "executionId": "82a83b48-c19e-40f4-acac-9cbf8268f32d",
+        "chatSessionId": "sess_15085380-0800-4da4-80d5-444b3ee83ea5",
+        "timestamp": 1796365911232
+      },
+      {
+        "executionId": "82a83b48-c19e-40f4-acac-9cbf8268f32d",
+        "chatSessionId": "sess_15085380-0800-4da4-80d5-444b3ee83ea5",
+        "timestamp": 1796366237289
+      }
+    ]
+  }
+}

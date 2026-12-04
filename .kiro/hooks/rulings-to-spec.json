@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "rulings-to-spec",
+      "description": "Run by hand after an analyst rules on quirks: turn each ruling into a requirement the replacement must meet.",
+      "trigger": "Manual",
+      "action": {
+        "type": "agent",
+        "prompt": "Read the quirks in every capsules/*/capsule.json. For each quirk ruled `reproduce` or `fix`, make sure .kiro/specs/replacement-<capsule id>/requirements.md has a matching EARS requirement that cites the quirk id, the ruling and the ruledBy and reason fields (create the spec if it doesn't exist). For `undecided` quirks, list them at the top as open questions and do not write requirements for them. Then log the change in docs/BUILD-LOG.md."
+      }
+    }
+  ]
+}

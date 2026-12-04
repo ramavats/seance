@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "seance": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp/server.ts"],
+      "disabled": false,
+      "autoApprove": ["list_capsules", "describe_capsule", "ask_the_dead", "explain_divergence"]
+    }
+  }
+}

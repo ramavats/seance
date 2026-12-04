@@ -1,0 +1,107 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. arbitraries.ts: one generator per input type, biased toward boundaries": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921484
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362929902
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796363751685
+      }
+    ],
+    "2. compare.ts: run both sides, compare with tolerance and ISO dates, shrink, fixed seed": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921516
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796363756764
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364073686
+      }
+    ],
+    "3. ledger.ts: append undecided quirks, respect fix rulings, never change a ruling": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921548
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364078449
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364436197
+      }
+    ],
+    "4. cli.ts and the `compare` npm script, then enable the divergence hook (.kiro/hooks/divergence-check.json)": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921601
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364441484
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364944206
+      }
+    ],
+    "5. Property test of the comparer itself: comparing the oracle with itself never diverges; adding 0.01 to any numeric output always diverges": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921635
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796364949663
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796365251042
+      }
+    ],
+    "6. Rewrite examples/naive-vs-dead.ts on top of compare(); its output must stay the same": [
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796362921667
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796365257430
+      },
+      {
+        "executionId": "1c5876ae-c745-472d-acf5-50932b709a9c",
+        "chatSessionId": "sess_0e4f6dca-452a-4303-8170-1bee06ea94dd",
+        "timestamp": 1796365847467
+      }
+    ]
+  }
+}

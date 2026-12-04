@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "divergence-check",
+      "description": "When the agent saves replacement code for the pumpkin-pricing capsule, run differential testing against the dead system. A divergence exits 1 and is reported to the agent as a failing check. One entry per capsule: the matcher names the capsule its command compares.",
+      "trigger": "PostFileSave",
+      "matcher": "src/replacements/pumpkin-pricing/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run -s compare -- capsules/pumpkin-pricing src/replacements/pumpkin-pricing/index.ts"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

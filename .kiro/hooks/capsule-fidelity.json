@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "capsule-fidelity",
+      "description": "When a capsule's workbook or manifest changes, check the engine against Excel's cached answers and turn any mismatch into an undecided quirk.",
+      "trigger": "PostFileSave",
+      "matcher": "capsules/[^/]+/(workbook\\.xlsx|capsule\\.json)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A capsule changed. Run `npm run fidelity -- <that capsule's folder>`. If it reports mismatches, add each one to that capsule's quirks ledger with ruling \"undecided\", a one-line summary and the cell. If it says there are no cached values, tell me to open and save the workbook in Excel. Do not change any existing ruling. Log what happened in docs/BUILD-LOG.md."
+      }
+    }
+  ]
+}
