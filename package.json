@@ -1,0 +1,40 @@
+{
+  "name": "seance",
+  "version": "0.1.0",
+  "description": "Seal a dead system into a capsule that can still answer questions, and let AI agents consult it over MCP.",
+  "scripts": {
+    "make:demo": "tsx scripts/make-demo-workbook.ts",
+    "ask": "tsx scripts/ask.ts",
+    "fidelity": "tsx scripts/fidelity.ts",
+    "compare": "tsx src/diff/cli.ts",
+    "naive": "tsx examples/naive-vs-dead.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "copy:capsules": "tsx scripts/copy-capsules.ts",
+    "predev": "npm run copy:capsules",
+    "dev": "vite playground",
+    "prebuild": "npm run copy:capsules",
+    "build": "vite build playground",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fast-check": "^4.11.0",
+    "hyperformula": "^3.5.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

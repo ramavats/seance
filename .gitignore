@@ -1,0 +1,8 @@
+node_modules/
+dist/
+playground/dist/
+# Copied from capsules/ by scripts/copy-capsules.ts; capsules/ is the source of truth.
+playground/public/
+.DS_Store
+*.log
+# NOTE: never ignore .kiro/ — the hackathon requires it in the repo.
