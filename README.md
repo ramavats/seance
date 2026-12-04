@@ -64,7 +64,7 @@ To publish it, see [`docs/DEPLOY.md`](docs/DEPLOY.md): push, switch GitHub Pages
 
 ## Status
 
-Everything ticked in `.kiro/specs/*/tasks.md` works today. The differential engine and the hosted playground are complete. The MCP server serves its five tools over stdio, with only the demo rehearsal left. Three checks on the capsule oracle are still open: that a formula error comes back as `{ error }` instead of throwing, a determinism property for `ask()`, and an Excel round-trip through `npm run fidelity`.
+Everything ticked in `.kiro/specs/*/tasks.md` works today. The differential engine and the hosted playground are complete. The MCP server serves its six tools over stdio, with only the demo rehearsal left. Three checks on the capsule oracle are still open: that a formula error comes back as `{ error }` instead of throwing, a determinism property for `ask()`, and an Excel round-trip through `npm run fidelity`.
 
 ## How Kiro is used
 
