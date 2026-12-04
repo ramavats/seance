@@ -1,0 +1,789 @@
+/*
+ * The look of the page (Requirements 4.1, 4.2).
+ *
+ * Restraint is the brief. A business owner has to sign off that the new system
+ * agrees with the old one, and a judge has to read this in January: the numbers
+ * are the content, and the Halloween dressing is only allowed to point at them.
+ * So the theme is one idea — dark paper, a single candlelight accent, and a
+ * serif reserved for the dead system's voice — and it stays out of the data.
+ * Ornament is one CSS-drawn candle in the masthead and nothing else; every
+ * figure on the page is set at full contrast in tabular figures.
+ *
+ * Two rules hold this file together:
+ *
+ * 1. Every colour is a custom property declared in `:root` and used nowhere
+ *    else as a literal. `test/playground-contrast.test.ts` parses this block,
+ *    computes the WCAG contrast ratio of each pair the page actually puts
+ *    together, and fails the build if one drops below AA. The palette cannot
+ *    drift dark without the test noticing.
+ * 2. Everything that moves does so through `--motion`, which
+ *    `prefers-reduced-motion: reduce` sets to zero in one place at the bottom.
+ */
+
+:root {
+  /* Ground: page, panels, ruling cards, and the wells that controls sit in. */
+  --paper: #14111a;
+  --paper-raised: #1e1a26;
+  --paper-card: #241f2e;
+  --paper-sunken: #0f0d14;
+
+  /* Ink: the data, and the labels that caption it. */
+  --ink: #f2ede5;
+  --ink-dim: #b9b0a6;
+
+  /* Candlelight: the dead system's answers, and the one call to action. */
+  --candle: #f4b264;
+  --candle-bright: #ffc781;
+  --candle-ink: #1a1208;
+  --press: #30220f;
+
+  /* Verdicts. Never the only carrier of meaning: the words say it too. */
+  --alarm: #ff9a86;
+  --agree: #8ed69b;
+
+  /* Structure: hairlines for separation, a stronger edge for controls. */
+  --line: #352e42;
+  --line-strong: #7b7186;
+  --focus: #ffd79a;
+
+  /* Candlelight spill. Translucent, decorative, never behind a figure. */
+  --candle-glow: rgb(244 178 100 / 9%);
+  --candle-halo: rgb(244 178 100 / 25%);
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* The page's whole motion budget. Zeroed under reduced motion. */
+  --motion: 140ms;
+
+  --measure: 68rem;
+  --radius: 0.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2.5rem 1.5rem 4rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  /* A single pool of candlelight at the top, far too faint to sit behind a
+     number. It is a background-image on a solid background-color, so the
+     contrast pairs the test checks are the ones that actually apply. */
+  background-image: radial-gradient(60rem 22rem at 50% -8rem, var(--candle-glow), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+/* --- keyboard entry -------------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  left: 1.5rem;
+  top: 0;
+  z-index: 10;
+  /* Off-screen until focused, rather than display:none, which would take it
+     out of the tab order and leave a keyboard user no way in. */
+  transform: translateY(-120%);
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  transition: transform var(--motion) ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/*
+ * One focus ring for the whole page, declared once so no control can be added
+ * without it. Two tones, so the ring reads against candlelight and paper
+ * alike, and `:focus-visible` rather than `:focus` so a mouse press does not
+ * leave a ring behind.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  /* Offset, so the ring reads as a ring and not as a thicker border. Browsers
+     follow the element's own corner radius, so nothing is restyled here. */
+  outline-offset: 2px;
+}
+
+.summon:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* --- masthead -------------------------------------------------------------- */
+
+.masthead {
+  max-width: var(--measure);
+  margin: 0 auto 2.25rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 0 1rem;
+  align-items: center;
+}
+
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.01em;
+  align-self: end;
+}
+
+.tagline {
+  grid-column: 2;
+  margin: 0.15rem 0 0;
+  color: var(--ink-dim);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+/*
+ * The candle. Decorative and `aria-hidden`, so it carries no meaning that a
+ * screen reader or a greyscale print would lose.
+ */
+.candleflame {
+  grid-row: 1 / span 2;
+  width: 0.75rem;
+  height: 1.5rem;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(to top, var(--candle) 0%, var(--candle-bright) 55%, var(--ink) 100%);
+  box-shadow: 0 0 1.5rem 0.4rem var(--candle-halo);
+  animation: flicker 4.5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  45% {
+    opacity: 0.86;
+    transform: scaleY(0.94);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scaleY(1.03);
+  }
+}
+
+/* --- layout ---------------------------------------------------------------- */
+
+/*
+ * Left, the dead system; right, the rewrite; below, the séance and the rulings.
+ * `auto-fit` with a 22rem floor means the two columns fall into one on a narrow
+ * screen without a second breakpoint, and they stay readable across.
+ */
+.stage {
+  max-width: var(--measure);
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  align-items: start;
+}
+
+.below {
+  max-width: var(--measure);
+  margin: 1.5rem auto 0;
+}
+
+.panel {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.5rem 1.6rem;
+}
+
+/* The lit column is the one giving evidence. The rewrite is not lit yet. */
+.dead {
+  border-top: 2px solid var(--candle);
+}
+
+.rewrite {
+  border-top: 2px solid var(--line-strong);
+}
+
+.panel h2 {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+/* A section caption: small, spaced, and ruled off from what is above it. */
+.answers-panel h3,
+.unit-tests h3,
+.shrink-section h3,
+.verdict-section h3 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-dim);
+  margin: 1.6rem 0 0.8rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.answers-panel h3 {
+  margin-top: 0;
+}
+
+.provenance {
+  margin: 0 0 1.35rem;
+  color: var(--ink-dim);
+  font-size: 0.92rem;
+  max-width: 46rem;
+}
+
+.placeholder {
+  color: var(--ink-dim);
+  font-style: italic;
+}
+
+.error {
+  color: var(--alarm);
+}
+
+/* A cell address, shown so an answer can be traced to the sheet it came from. */
+.cell {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  margin-left: 0.5rem;
+}
+
+.field .cell {
+  margin-left: 0;
+}
+
+/* --- the form -------------------------------------------------------------- */
+
+.inputs {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.6rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr minmax(8rem, 10rem) auto;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+input,
+select {
+  background: var(--paper-sunken);
+  color: var(--ink);
+  /* A control's edge is a UI component: it carries 3:1 against the well it
+     sits in, not the hairline used for decorative rules. */
+  border: 1px solid var(--line-strong);
+  border-radius: 0.25rem;
+  padding: 0.45rem 0.5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  transition: border-color var(--motion) ease-out;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--candle);
+}
+
+input[type="checkbox"] {
+  width: auto;
+  min-width: 1.15rem;
+  min-height: 1.15rem;
+  accent-color: var(--candle);
+}
+
+/* --- the answers ----------------------------------------------------------- */
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  align-items: baseline;
+}
+
+.answers dt {
+  color: var(--ink-dim);
+}
+
+.answers dd.answer {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  color: var(--candle);
+}
+
+/* The dead system speaks in the serif. The rewrite does not. */
+.dead .answers dd.answer {
+  font-family: var(--serif);
+}
+
+.rewrite .answers dd.answer {
+  color: var(--ink);
+}
+
+.answers dd.answer.disagrees,
+.answers dt.disagrees,
+.side-by-side tr.disagrees td:last-child {
+  color: var(--alarm);
+}
+
+.latency {
+  margin: 1.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+}
+
+.latency.over-budget {
+  color: var(--alarm);
+}
+
+/* --- the rewrite's unit tests ---------------------------------------------- */
+
+.test-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.test-list .test {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.6rem;
+}
+
+.verdict {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.test.pass .verdict {
+  color: var(--agree);
+}
+
+.test.fail .verdict {
+  color: var(--alarm);
+}
+
+.test-list .hint {
+  grid-column: 2;
+  margin: 0;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.test-summary {
+  margin: 1rem 0 0;
+  color: var(--ink-dim);
+  font-size: 0.88rem;
+}
+
+/* --- the séance ------------------------------------------------------------ */
+
+button.summon {
+  font: inherit;
+  font-weight: 600;
+  color: var(--candle-ink);
+  background: var(--candle);
+  border: 1px solid var(--candle);
+  border-radius: 0.3rem;
+  padding: 0.6rem 1.15rem;
+  cursor: pointer;
+  transition:
+    background-color var(--motion) ease-out,
+    border-color var(--motion) ease-out;
+}
+
+button.summon:hover:not([aria-disabled="true"]) {
+  background: var(--candle-bright);
+  border-color: var(--candle-bright);
+}
+
+/*
+ * Running. Styled from `aria-disabled`, not `:disabled`, because the button
+ * stays focusable while the séance is held: a real `disabled` would take focus
+ * off it mid-run and leave a keyboard user nowhere.
+ */
+button.summon[aria-disabled="true"] {
+  background: transparent;
+  color: var(--ink-dim);
+  border-color: var(--line-strong);
+  cursor: progress;
+}
+
+.seance-status {
+  margin: 1.1rem 0 0;
+  max-width: 52rem;
+}
+
+.seance-status.diverged {
+  color: var(--alarm);
+}
+
+.seance-status.agreed {
+  color: var(--agree);
+}
+
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.25rem;
+  margin: 0.9rem 0 0;
+}
+
+.counters dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+
+.counters dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--candle);
+}
+
+.counters dd.steady {
+  color: var(--ink-dim);
+}
+
+.shrink-log {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  /* The log is read down the column: each step's figures line up with the last. */
+  font-variant-numeric: tabular-nums;
+}
+
+.shrink-label {
+  color: var(--ink-dim);
+  margin-right: 0.75rem;
+}
+
+.counterexample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.counterexample dt {
+  color: var(--ink-dim);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.counterexample dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.side-by-side {
+  width: 100%;
+  margin: 1.35rem 0 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-by-side caption {
+  text-align: left;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  padding-bottom: 0.5rem;
+}
+
+.side-by-side th,
+.side-by-side td {
+  text-align: right;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.side-by-side thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+
+.side-by-side tbody th[scope="row"] {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+
+.side-by-side tbody td:nth-child(2) {
+  font-family: var(--serif);
+  color: var(--candle);
+}
+
+.disagrees-mark {
+  margin-left: 0.6rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--alarm);
+}
+
+/* --- the ruling cards ------------------------------------------------------ */
+
+.ruling-tally {
+  margin: 0 0 1.35rem;
+  font-size: 0.92rem;
+}
+
+/* An open question is lit. A settled one steps back. */
+.ruling-tally.undecided {
+  color: var(--candle);
+}
+
+.ruling-tally.settled {
+  color: var(--ink-dim);
+}
+
+.ruling-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  align-items: start;
+}
+
+.ruling-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--candle);
+  border-radius: 0.4rem;
+  padding: 1.1rem 1.25rem 1.3rem;
+  background: var(--paper-card);
+  transition: border-color var(--motion) ease-out;
+}
+
+.ruling-card.ruled {
+  border-left-color: var(--line-strong);
+}
+
+.ruling-card h3 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+}
+
+.ruling-state {
+  margin: 0.25rem 0 0.95rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ruling-state.undecided {
+  color: var(--candle);
+}
+
+.ruling-state.ruled {
+  color: var(--ink-dim);
+}
+
+.ruling-card .situation {
+  margin: 0 0 0.95rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+
+.two-answers {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.95rem;
+  align-items: baseline;
+}
+
+.two-answers dt {
+  color: var(--ink-dim);
+  font-size: 0.88rem;
+}
+
+.two-answers dd.answer {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+}
+
+.two-answers dd.answer.dead {
+  font-family: var(--serif);
+  color: var(--candle);
+}
+
+.two-answers dd.answer.rewrite {
+  color: var(--ink);
+}
+
+.ruling-card .question {
+  margin: 0 0 0.8rem;
+  font-weight: 600;
+}
+
+.ruling-card .hint {
+  margin: 0 0 0.8rem;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.ruling-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+button.rule {
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion) ease-out,
+    background-color var(--motion) ease-out;
+}
+
+button.rule:hover {
+  border-color: var(--candle);
+}
+
+/*
+ * The chosen ruling. Marked by its border, its background and its colour, on
+ * top of the `aria-pressed` state the markup carries, so which way a card was
+ * ruled is not a hue a colour-blind reader has to pick out.
+ */
+button.rule[aria-pressed="true"] {
+  border-color: var(--candle);
+  color: var(--candle);
+  background: var(--press);
+  font-weight: 600;
+}
+
+.ears {
+  margin-top: 1.15rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.95rem;
+}
+
+.ears h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+
+.ears-text {
+  margin: 0 0 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* --- narrow screens -------------------------------------------------------- */
+
+@media (max-width: 34rem) {
+  body {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  /* Stacked, so a label and its control each get the full width. */
+  .field {
+    grid-template-columns: 1fr auto;
+  }
+
+  .field label {
+    grid-column: 1 / -1;
+  }
+
+  .ruling-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- reduced motion -------------------------------------------------------- */
+
+/*
+ * One switch for the page (Requirement 4.2). Every transition is timed by
+ * `--motion`, so zeroing it here stops all of them, and the candle — the only
+ * animation — is held still rather than merely slowed.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

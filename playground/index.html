@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Séance — ask the dead pumpkin spreadsheet</title>
+    <meta
+      name="description"
+      content="A deleted pricing spreadsheet, sealed into a capsule and still able to answer questions."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14111a" />
+  </head>
+  <body>
+    <!--
+      Straight to the data for a keyboard user: the masthead is one line of
+      prose, but the form below it is the thing people came to use.
+    -->
+    <a class="skip-link" href="#main">Skip to the capsule</a>
+
+    <header class="masthead">
+      <!--
+        The only ornament on the page, and the only moving thing: a candle,
+        drawn in CSS, decorative, hidden from screen readers and held still
+        when the reader asks for less motion (Requirement 4.2).
+      -->
+      <span class="candleflame" aria-hidden="true"></span>
+      <h1>Séance</h1>
+      <p class="tagline">The spreadsheet is gone. It can still testify.</p>
+    </header>
+
+    <main id="main">
+      <div class="stage">
+        <section id="dead" class="panel dead" aria-busy="true" aria-label="The dead system">
+          <p id="dead-status">Summoning the capsule…</p>
+        </section>
+
+        <aside id="rewrite" class="panel rewrite" aria-labelledby="rewrite-title">
+          <h2 id="rewrite-title">The rewrite</h2>
+          <p class="placeholder">Takes the stand once the capsule is open.</p>
+        </aside>
+      </div>
+
+      <section id="seance" class="panel seance below" aria-labelledby="seance-title">
+        <h2 id="seance-title">The séance</h2>
+        <p class="placeholder">Waiting for the capsule.</p>
+      </section>
+
+      <section id="rulings" class="panel rulings below" aria-labelledby="rulings-title">
+        <h2 id="rulings-title">The rulings</h2>
+        <p class="placeholder">Waiting for the capsule.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
