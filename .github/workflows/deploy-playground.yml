@@ -31,7 +31,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # Node 21 is the first version whose test runner expands globs. The
+          # test script passes "test/**/*.test.ts", so on 20 node treats it as a
+          # literal path and fails before a single test runs. 22 also matches
+          # the version the suite is verified against locally.
+          node-version: "22"
           cache: npm
 
       - run: npm ci
