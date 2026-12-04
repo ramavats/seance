@@ -61,6 +61,12 @@ npm run dev            # http://localhost:5173
 
 It is published from `master` by [`.github/workflows/deploy-playground.yml`](.github/workflows/deploy-playground.yml), which runs the typecheck and the full test suite before it publishes. See [`docs/DEPLOY.md`](docs/DEPLOY.md) to stand it up somewhere else.
 
+## Open question for the business owner
+
+Some orders come out with a **negative total**, because the damage credit is bigger than the order itself. One pumpkin at 27.00 with three returned damaged bills the customer -16.70. The dead spreadsheet allowed it for five years, and `src/replacements/pumpkin-pricing/index.ts` reproduces it rather than quietly correcting it.
+
+It is deliberately **not** on the quirks ledger. Recording it would add its example values to the generators' boundary set, which changes the input sequence and moves the seed-42 counterexample the demo and `test/naive-cases.test.ts` depend on. More to the point, only a person can rule on whether paying a customer for a small order is a bug or the business's actual policy. So the question is written here, in the open, until someone with the authority to answer it does.
+
 ## Status
 
 Everything ticked in `.kiro/specs/*/tasks.md` works today. The differential engine and the hosted playground are complete. The MCP server serves its six tools over stdio, and the rehearsal is done: `src/replacements/pumpkin-pricing/index.ts` was rebuilt by asking the capsule and agrees with the dead system on 14,000 generated inputs across five seeds. Three checks on the capsule oracle are still open: that a formula error comes back as `{ error }` instead of throwing, a determinism property for `ask()`, and an Excel round-trip through `npm run fidelity`.
