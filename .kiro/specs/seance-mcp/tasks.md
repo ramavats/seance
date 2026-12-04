@@ -10,4 +10,4 @@
   - _Requirements: 1.5_
 - [x] 5. record_quirk (append only)
   - _Requirements: 1.6_
-- [ ] 6. Demo rehearsal: start a fresh Kiro session, ask it to "rebuild pumpkin pricing in src/replacements/pumpkin-pricing/index.ts", and log in docs/BUILD-LOG.md every ask_the_dead call it makes
+- [x] 6. Demo rehearsal: start a fresh Kiro session, ask it to "rebuild pumpkin pricing in src/replacements/pumpkin-pricing/index.ts", and log in docs/BUILD-LOG.md every ask_the_dead call it makes

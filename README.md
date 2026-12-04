@@ -63,7 +63,7 @@ It is published from `master` by [`.github/workflows/deploy-playground.yml`](.gi
 
 ## Status
 
-Everything ticked in `.kiro/specs/*/tasks.md` works today. The differential engine and the hosted playground are complete. The MCP server serves its six tools over stdio, with only the demo rehearsal left. Three checks on the capsule oracle are still open: that a formula error comes back as `{ error }` instead of throwing, a determinism property for `ask()`, and an Excel round-trip through `npm run fidelity`.
+Everything ticked in `.kiro/specs/*/tasks.md` works today. The differential engine and the hosted playground are complete. The MCP server serves its six tools over stdio, and the rehearsal is done: `src/replacements/pumpkin-pricing/index.ts` was rebuilt by asking the capsule and agrees with the dead system on 14,000 generated inputs across five seeds. Three checks on the capsule oracle are still open: that a formula error comes back as `{ error }` instead of throwing, a determinism property for `ask()`, and an Excel round-trip through `npm run fidelity`.
 
 ## How Kiro is used
 
